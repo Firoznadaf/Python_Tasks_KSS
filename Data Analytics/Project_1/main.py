@@ -1,235 +1,347 @@
 
-#  Project Title: Railway Gauge Trends
+#=======================================================================================
+#Project Title:Railway Gauges
+#=======================================================================================
 
-#importing modules 
+# import libraries
 import pandas as pd
-import numpy as np
 import matplotlib.pyplot as plt
+import numpy as np
 import os
 
-project_folder = os.path.dirname(os.path.abspath(__file__))
+"""======================================================================================
+ Scenario-1--Basic Data Loading & Cleaning
+=======================================================================================
+1. Load the dataset into a Pandas DataFrame.
+2. Display the first 5 rows and column names.
+3. Check for missing values and replace them with 0.
+4. Convert all gauge columns (Broad, Metre, Narrow, Total) to numeric types.
+======================================================================================="""
 
-graph_folder = os.path.join(project_folder, "graphs")
+# 1.1 Load the dataset
 
-os.makedirs(graph_folder, exist_ok=True)
+# FIXED: Get the folder location of main.py
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# Scenario-1 Basic Data Loading & Cleaning
+# FIXED: Read CSV file from the same folder as main.py
+file_path = os.path.join(BASE_DIR, 'railway_gauges 1.csv')
 
-# Load the dataset into a pandas DataFrame
-# Display the first 5 rows and column names
-# Check for missing values and replace them with 0
-# Convert all gauge columns broad, metre, narrow, total to numeric types
+df = pd.read_csv(file_path)
 
-df = pd.read_csv("railway_gauges 1.csv")
-
-print("First 5 Rows:")
+# 1.2 Display first 5 rows
+print("First 5 rows of the dataset:")
+#view sample data
 print(df.head())
 
-print("\nColumn Names:")
+# Display column names
+print("\nColumn names in the dataset:")
+#checks column
 print(df.columns)
 
-print("\nMissing Values:")
+# 1.3 Check for missing values
+print("\nMissing values in each column:")
+# missing values check
 print(df.isnull().sum())
 
-df = df.fillna(0)
+# Replace missing values with 0
+df.fillna(0, inplace=True)
 
+print("\nMissing values after replacing with 0:")
+print(df.isnull().sum())
+
+# 1.4 Convert gauge columns to numeric type
 gauge_columns = ['Broad Gauge', 'Metre Gauge', 'Narrow Gauge', 'Total']
 
 for col in gauge_columns:
-    df[col] = pd.to_numeric(df[col], errors='coerce').fillna(0)
+    df[col] = pd.to_numeric(df[col], errors='coerce')
 
+# Replace any NaN created during conversion(clean NaN)
+df.fillna(0, inplace=True)
+
+# FIXED: Convert Year safely into numeric format
 df['Year'] = pd.to_numeric(
     df['Year'].astype(str).str[:4],
     errors='coerce'
 )
 
-df = df.dropna(subset=['Year'])
+# Remove invalid Year rows
+df.dropna(subset=['Year'], inplace=True)
+
+# Convert Year to integer
 df['Year'] = df['Year'].astype(int)
 
-df = df.sort_values('Year')
-df = df.reset_index(drop=True)
+# Sort data by Year
+df = df.sort_values('Year').reset_index(drop=True)
 
-print("\nData Types:")
+print("\nData types after conversion:")
 print(df.dtypes)
 
 
-# Scenario 2: Total Railway Track Growth
+"""======================================================================================
+  Scenario-2--Simple Visualization
+======================================================================================
 
-years = df['Year']
-total = df['Total']
+ 1. Extract Year and Total columns.
+ 2. Plot a line graph showing Total tracks over years.
+ 3. Add:
+  Title
+  X and Y labels
+ 4. Identify whether the trend is increasing or decreasing
+======================================================================================="""
 
+#2.1 Extract Year and Total columns
+# 2.1 Select required columns (Year and Total tracks)
+data = df[['Year', 'Total']].copy()
+
+# 2.2 Extract year part + convert to numeric (cleaning )
+data['Year'] = pd.to_numeric(data['Year'], errors='coerce')
+
+# convert Total to numeric (safe conversion)
+data['Total'] = pd.to_numeric(data['Total'], errors='coerce')
+
+# remove invalid/missing rows after conversion
+data.dropna(inplace=True)
+
+# 2.3 Plot line graph (trend visualization)
 plt.figure(figsize=(10, 5))
-plt.plot(years, total, marker='o')
-plt.title("Total Railway Track Growth")
-plt.xlabel("Year")
-plt.ylabel("Total Track Length")
+plt.plot(data['Year'], data['Total'], marker='o')
+
+# add chart title
+plt.title('Total Railway Track Growth Over Years')
+
+# X and Y axis labels
+plt.xlabel('Year')
+plt.ylabel('Total Track Length')
+
+# 2.4 Display graph and observe trend (increase/decrease)
 plt.grid(True)
-plt.tight_layout()
-plt.savefig(os.path.join(graph_folder, "total_track_growth.png"))
+#plt.savefig("simplevisualization.png")
 plt.show()
 
-growth = np.diff(total)
+# show sample data (verification)
+print(data.head())
 
-if np.all(growth >= 0):
-    print("\nTrend: Increasing")
-elif np.all(growth <= 0):
-    print("\nTrend: Decreasing")
+# final observation
+print("\nFinal Observation:")
+
+if len(data) >= 2:
+    if data['Total'].iloc[-1] > data['Total'].iloc[0]:
+        print("The trend is increasing (Railway track length is growing over the years)")
+    elif data['Total'].iloc[-1] < data['Total'].iloc[0]:
+        print("The trend is decreasing.")
+    else:
+        print("The trend is stable.")
 else:
-    print("\nTrend: Fluctuating")
+    print("Not enough data to identify the trend.")
 
 
-# Scenario 3: Recent Gauge Comparison
+"""======================================================================================
+  Scenario-3--Filtering & Bar Chart
+======================================================================================
+ 1. Filter the dataset for years after 2000.
+ 2. Select Broad Gauge, Metre Gauge, and Narrow Gauge.
+ 3. Plot a grouped bar chart comparing all three gauges.
+ 4. Add legend and proper labels.
+ 5. Identify which gauge dominates in recent years.
+======================================================================================"""
 
-recent_data = df[df['Year'] > 2000]
+# 3.1 Filter the dataset for years after 2000
 
-recent_totals = recent_data[gauge_columns[:3]].sum()
+# FIXED: Year is already converted to integer in Scenario 1
+recent_df = df[df['Year'] > 2000]
 
-print("\nRecent Gauge Totals:")
-print(recent_totals)
+# 3.2 Select Broad Gauge, Metre Gauge, and Narrow Gauge
+gauge_data = recent_df[['Year', 'Broad Gauge', 'Metre Gauge', 'Narrow Gauge']].copy()
 
-print("\nDominant Gauge in Recent Years:")
-print(recent_totals.idxmax())
+# handle missing values if any
+gauge_data.fillna(0, inplace=True)
 
-recent_data.plot(
-    x='Year',
-    y=['Broad Gauge', 'Metre Gauge', 'Narrow Gauge'],
-    kind='bar',
-    figsize=(12, 6)
-)
+# 3.3 Plot a grouped bar chart comparing all three gauges
+x = np.arange(len(gauge_data['Year']))
 
-plt.title("Recent Gauge Comparison")
+plt.figure(figsize=(12, 6))
+
+plt.bar(x, gauge_data['Broad Gauge'], width=0.3, label='Broad Gauge')
+plt.bar(x + 0.3, gauge_data['Metre Gauge'], width=0.3, label='Metre Gauge')
+plt.bar(x + 0.6, gauge_data['Narrow Gauge'], width=0.3, label='Narrow Gauge')
+
+# 3.4 Add legend and proper labels
+plt.xticks(x + 0.3, gauge_data['Year'], rotation=45)
 plt.xlabel("Year")
-plt.ylabel("Track Length")
+plt.ylabel("Number of Tracks")
+plt.title("Railway Gauge Comparison After 2000")
+plt.legend()
+
 plt.tight_layout()
-plt.savefig(os.path.join(graph_folder, "recent_gauge_comparison.png"))
+#plt.savefig("filter&bar.png")
 plt.show()
 
 
-# Scenario 4: Gauge Contribution Analysis
+# 3.5 Identify which gauge dominates in recent years
+if not gauge_data.empty:
+    recent_totals = gauge_data[
+        ['Broad Gauge', 'Metre Gauge', 'Narrow Gauge']
+    ].sum()
 
-gauge_totals = df[gauge_columns[:3]].sum()
-
-print("\nTotal Gauge Contribution:")
-print(gauge_totals)
-
-print("\nHighest Contributing Gauge:")
-print(gauge_totals.idxmax())
-
-plt.figure(figsize=(7, 7))
-plt.pie(
-    gauge_totals,
-    labels=gauge_totals.index,
-    autopct='%1.1f%%',
-    startangle=90
-)
-
-plt.title("Gauge Contribution")
-plt.tight_layout()
-plt.savefig(os.path.join(graph_folder, "gauge_contribution_pie.png"))
-plt.show()
-
-
-# Scenario 5: Advanced Analysis + Multiple Graphs
-
-df['Broad Gauge %'] = np.where(
-    df['Total'] != 0,
-    df['Broad Gauge'] / df['Total'] * 100,
-    0
-)
-
-df['Metre Gauge %'] = np.where(
-    df['Total'] != 0,
-    df['Metre Gauge'] / df['Total'] * 100,
-    0
-)
-
-df['Narrow Gauge %'] = np.where(
-    df['Total'] != 0,
-    df['Narrow Gauge'] / df['Total'] * 100,
-    0
-)
-
-growth = np.diff(df['Total'].to_numpy(dtype=float))
-df['Growth'] = np.insert(growth, 0, np.nan)
-
-print("\nHighest Growth Year:")
-if df['Growth'].notna().any():
-    highest_growth_index = df['Growth'].idxmax()
-    print(df.loc[highest_growth_index, 'Year'])
+    print("Gauge dominating in recent years:", recent_totals.idxmax())
 else:
-    print("Not enough data to calculate growth.")
+    print("No railway records available after 2000.")
 
-plt.figure(figsize=(10, 5))
+
+"""======================================================================================
+Scenario 4: Feature Engineering + Pie Chart
+======================================================================================
+ 1. Calculate total sum of each gauge across all years.
+ 2. Create a new structure (Series/DataFrame) for totals.
+ 3. Plot a pie chart showing percentage contribution.
+ 4. Add percentage labels (autopct).
+ 5. Interpret which gauge contributes the most.
+======================================================================================"""
+
+# 4.1 Calculate total sum of each gauge across all years
+totals = df[['Broad Gauge','Metre Gauge','Narrow Gauge']].sum()
+
+# 4.2 Create a new structure (Series/DataFrame) for totals
+print("Gauge Totals:\n", totals)
+
+# 4.3 Plot a pie chart showing percentage contribution
+plt.figure(figsize=(7,7))
+
+plt.pie(
+    totals,
+    labels=totals.index,
+# 4.4 Add percentage labels (autopct)
+    autopct='%1.1f%%',
+
+    startangle=140
+)
+
+plt.title("Gauge Contribution (%)")
+#plt.savefig("piechart.png")
+plt.show()
+
+# 4.5 Interpret which gauge contributes the most
+print("Highest contributing gauge:", totals.idxmax())
+
+
+"""======================================================================================
+Scenario 5: Advanced Analysis + Multiple Graphs
+======================================================================================
+ 1. Create new columns:
+  % Broad Gauge
+  % Metre Gauge
+  % Narrow Gauge
+ 2. Use NumPy (np.diff) to calculate yearly growth of Total tracks.
+ 3. Plot:
+  Line graph for all gauges
+  Stacked bar chart showing composition
+ 4. Highlight:
+  Years with highest growth
+  Decline in any gauge
+ 5. Provide a final conclusion:
+ Is the railway system shifting towards a single dominant gauge?
+======================================================================================"""
+
+# 5.1 Create new columns:
+# % Broad Gauge, % Metre Gauge, % Narrow Gauge
+
+# FIXED: Avoid division by zero
+df['% Broad Gauge'] = np.where(
+    df['Total'] != 0,
+    (df['Broad Gauge'] / df['Total']) * 100,
+    0
+)
+
+df['% Metre Gauge'] = np.where(
+    df['Total'] != 0,
+    (df['Metre Gauge'] / df['Total']) * 100,
+    0
+)
+
+df['% Narrow Gauge'] = np.where(
+    df['Total'] != 0,
+    (df['Narrow Gauge'] / df['Total']) * 100,
+    0
+)
+
+
+# 5.2 Use NumPy (np.diff) to calculate yearly growth of Total tracks
+growth = np.diff(df['Total'])
+df['Growth'] = [None] + list(growth)
+
+# 5.3.1 Plot Line Graph for all gauges
+plt.figure(figsize=(10,5))
+
 plt.plot(df['Year'], df['Broad Gauge'], label='Broad Gauge')
 plt.plot(df['Year'], df['Metre Gauge'], label='Metre Gauge')
 plt.plot(df['Year'], df['Narrow Gauge'], label='Narrow Gauge')
 
-plt.title("Gauge Trend Analysis")
+plt.xticks(rotation=90)
+plt.title("Gauge Trends Over Time")
 plt.xlabel("Year")
 plt.ylabel("Track Length")
 plt.legend()
-plt.grid(True)
+plt.grid()
+
+#plt.savefig("linegr.png")
+
 plt.tight_layout()
-plt.savefig(os.path.join(graph_folder, "gauge_trend_analysis.png"))
 plt.show()
 
 
-# Stacked Bar Chart
-
-plt.figure(figsize=(12, 6))
+# 5.3.2 Plot Stacked Bar Chart showing composition
+plt.figure(figsize=(12,6))
 
 plt.bar(df['Year'], df['Broad Gauge'], label='Broad Gauge')
-plt.bar(
-    df['Year'],
-    df['Metre Gauge'],
-    bottom=df['Broad Gauge'],
-    label='Metre Gauge'
-)
+plt.bar(df['Year'], df['Metre Gauge'],
+        bottom=df['Broad Gauge'], label='Metre Gauge')
+plt.bar(df['Year'], df['Narrow Gauge'],
+        bottom=df['Broad Gauge'] + df['Metre Gauge'],
+        label='Narrow Gauge')
 
-plt.bar(
-    df['Year'],
-    df['Narrow Gauge'],
-    bottom=df['Broad Gauge'] + df['Metre Gauge'],
-    label='Narrow Gauge'
-)
-
-plt.title("Gauge Composition Over the Years")
+plt.xticks(rotation=90)
+plt.title("Gauge Composition Over Time")
 plt.xlabel("Year")
 plt.ylabel("Track Length")
 plt.legend()
+
+#plt.savefig("5barchart.png")
 plt.tight_layout()
-plt.savefig(os.path.join(graph_folder, "gauge_composition_stacked.png"))
 plt.show()
 
 
-# Declining Gauge Analysis
+# 5.4.1 Highlight Years with highest growth
+valid_growth = df.dropna(subset=['Growth'])
 
-for col in gauge_columns[:3]:
-    decline = df[col].diff()
-
-    declining_years = df.loc[decline < 0, 'Year']
-
-    print(f"\nDeclining Years for {col}:")
-    print(declining_years.tolist())
-
-
-# Final Conclusion
-
-gauge_percentages = df[
-    ['Broad Gauge %', 'Metre Gauge %', 'Narrow Gauge %']
-].mean()
-
-print("\nAverage Gauge Percentage:")
-print(gauge_percentages)
-
-print("\nFinal Conclusion:")
-
-if gauge_percentages.idxmax() == 'Broad Gauge %':
-    print("Broad Gauge has the highest average contribution.")
-elif gauge_percentages.idxmax() == 'Metre Gauge %':
-    print("Metre Gauge has the highest average contribution.")
+if not valid_growth.empty:
+    max_growth_year = valid_growth.loc[
+        valid_growth['Growth'].idxmax(), 'Year'
+    ]
+    print("Year with highest growth:", max_growth_year)
 else:
-    print("Narrow Gauge has the highest average contribution.")
+    print("Not enough data to calculate highest growth.")
 
-print("\nAnalysis Completed Successfully!")
-print("All graphs are saved in the graphs folder.")
+
+# 5.4.2 Highlight decline in any gauge
+print("Broad Gauge declining years:",
+      df['Year'][df['Broad Gauge'].diff() < 0].tolist())
+
+print("Metre Gauge declining years:",
+      df['Year'][df['Metre Gauge'].diff() < 0].tolist())
+
+print("Narrow Gauge declining years:",
+      df['Year'][df['Narrow Gauge'].diff() < 0].tolist())
+
+
+# 5.5 Provide final conclusion:
+print("\nConclusion:")
+
+if len(df) >= 2:
+    if df['% Broad Gauge'].iloc[-1] > df['% Broad Gauge'].iloc[0]:
+        print("The railway system is shifting towards Broad Gauge.")
+    elif df['% Broad Gauge'].iloc[-1] < df['% Broad Gauge'].iloc[0]:
+        print("The percentage share of Broad Gauge is decreasing.")
+    else:
+        print("The Broad Gauge percentage share is unchanged.")
+
+print("\nRailway Gauges Project Completed Successfully!")
