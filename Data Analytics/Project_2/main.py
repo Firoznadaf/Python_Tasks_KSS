@@ -16,7 +16,7 @@ SCENARIO 1: DATA LOADING & PREPROCESSING
 2. Display: 
    First 5 rows (head()) 
    Last 5 rows (tail()) 
-   Shape of dataset 
+   Shape of dataset(rows and colums)
 3. Remove the unnecessary column: 
    "Unnamed: 0" (index column) 
 4. Check for missing values in: 
