@@ -1,713 +1,442 @@
+# =====================================================================================
+# PROJECT TITLE : HOUSE SALES ANALYSIS
+# =====================================================================================
+# DATASET       : kc_house_data.csv (King County house sales)
+#                 Important columns: id, price, bedrooms, bathrooms, sqft_living
+#
+# TOOLS USED    : Pandas     -> loading, cleaning, filtering, grouping, value counts,
+#                               feature engineering (Price Category)
+#                 NumPy      -> array conversion, np.diff, np.select, statistics
+#                 Matplotlib -> line graphs, bar chart, pie chart, stacked bar chart,
+#                               histogram (all saved as PNG files)
+#
+# PROJECT GOAL  : To analyze house sales data and understand the factors that affect
+#                 house prices, such as size and number of rooms, and to find patterns
+#                 and trends using analysis and visualization.
+#
+# QUESTIONS     : 1. Which bedroom category has the most expensive houses?
+#                 2. Which price category is the most common?
+#                 3. What is the distribution pattern of house prices?
+#
+# HOW TO RUN    : Keep main.py and kc_house_data.csv in the same folder, then run:
+#                 python main.py
+#
+# OUTPUT        : 6 graphs are saved in the "pictorial_analysis" folder.
+# =====================================================================================
+
 
 # =====================================================================================
-# PROJECT TITLE: HOUSE SALES DATA ANALYSIS
-# =====================================================================================
-# DATASET      : kc_house_data.csv (id, price, bedrooms, bathrooms, sqft_living, ...)
-# TOOLS USED   : Pandas (data analysis), NumPy (calculations), Matplotlib (graphs)
-#
-# STORY:
-# King County's housing market includes affordable starter homes to luxury
-# properties worth millions of dollars. In this project, we explore house sales
-# data, clean missing values, analyze house prices, compare bedroom categories,
-# group houses into price categories, and visualize housing market trends.
-#
-# Finally, we answer three important questions:
-#
-# "Which bedroom category has the highest average house price?
-#  Which price category is the most common?
-#  What is the distribution pattern of house prices?"
-#
-# HOW TO RUN : Keep this main.py file and kc_house_data.csv in the same folder,
-#              then run: python main.py
-#
-# NOTE       : All 6 graphs are saved in the "pictorial_analysis" folder.
+# IMPORT LIBRARIES
 # =====================================================================================
 
-
-# Import libraries
+import os
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-import os
 
-
-# ================================================================
-# SCENARIO 1: DATA LOADING & PREPROCESSING
-# ================================================================
-
-# 1. Load dataset using Pandas.
-# 2. Display:
-#    First 5 rows (head())
-#    Last 5 rows (tail())
-#    Shape of dataset
-# 3. Check required columns.
-# 4. Check missing values in:
-#    Bedrooms, Bathrooms, Sqft_living, Price
-# 5. Convert columns into numeric values.
-# 6. Handle missing values:
-#    Bedrooms -> Mode
-#    Bathrooms -> Mean
-#    Sqft_living -> Mean
-#    Price -> Mean
-# ================================================================
 
 # =====================================================================================
-# PROJECT FOLDER PATH
+# PROJECT SETUP
 # =====================================================================================
 
-project_folder = r"C:\Python\Data Analytics\Project_4"
+# Folder where main.py is kept
+project_folder = os.path.dirname(os.path.abspath(__file__))
 
-# Load dataset
-data = pd.read_csv(
-    os.path.join(project_folder, "kc_house_data.csv")
-)
-
-# Create folder to save graphs
-output_folder = os.path.join(
-    project_folder,
-    "pictorial_analysis"
-)
-
+# Folder to save all graphs
+output_folder = os.path.join(project_folder, "pictorial_analysis")
 os.makedirs(output_folder, exist_ok=True)
 
-# Display first 5 rows
-print("\nFirst 5 Rows:")
-print(data.head())
 
-# Display last 5 rows
-print("\nLast 5 Rows:")
-print(data.tail())
+def print_heading(title):
+    """Print a clear section heading in the output."""
+    print("\n" + "=" * 70)
+    print(title)
+    print("=" * 70)
 
 
-# Display dataset shape
-print("\nDataset Shape:")
-print(data.shape)
+def save_graph(filename):
+    """Save the current graph into the output folder, show it, then close it."""
+    plt.tight_layout()
+    plt.savefig(os.path.join(output_folder, filename), dpi=150)
+    plt.show()
+    plt.close()
+    print(f"Graph saved: {filename}")
 
-# Display column names
-print("\nColumn Names:")
-print(data.columns.tolist())
 
-# Check required columns
-required_columns = [
-    'id', 'price', 'bedrooms', 'bathrooms', 'sqft_living'
-]
+# =====================================================================================
+# SCENARIO 1: DATA LOADING & BASIC CLEANING
+# =====================================================================================
+# Task 1: Load the kc_house_data dataset using Pandas.
+# Task 2: Display the first 5 rows (head()) and column names.
+# Task 3: Check for missing values in: bedrooms, bathrooms, sqft_living & price.
+# Task 4: Handle missing values:
+#         bedrooms    -> use Mode
+#         bathrooms   -> use Mean
+#         sqft_living -> use Mean
+#         price       -> use Mean
+# Task 5: Convert these columns to numeric if required:
+#         bedrooms, bathrooms, sqft_living & price.
+# =====================================================================================
 
-missing_columns = [
-    col for col in required_columns
-    if col not in data.columns
-]
+print_heading("SCENARIO 1: DATA LOADING & BASIC CLEANING")
+
+# Task 1: Load dataset
+data = pd.read_csv(os.path.join(project_folder, "kc_house_data.csv"))
+
+# Validate dataset
+required_columns = ['id', 'price', 'bedrooms', 'bathrooms', 'sqft_living']
+
+missing_columns = [col for col in required_columns if col not in data.columns]
 
 if missing_columns:
-    raise ValueError(
-        f"Missing required columns: {missing_columns}"
-    )
+    raise ValueError(f"Missing required columns: {missing_columns}")
 
 if data.empty:
     raise ValueError("Dataset is empty.")
 
-# Check missing values
-columns = ['bedrooms', 'bathrooms', 'sqft_living', 'price']
+# Task 2: First 5 rows and column names
+print("\nFirst 5 Rows:")
+print(data.head())
 
-print("\nMissing Values Before Handling:")
-print(data[columns].isnull().sum())
+print(f"\n[{data.shape[0]} rows x {data.shape[1]} columns]")
 
-# Convert columns into numeric
-for col in columns:
-    data[col] = pd.to_numeric(
-        data[col], errors='coerce'
-    )
+print("\nColumn Names:")
+print(data.columns)
 
-# Fill missing Bedrooms with Mode
-if data['bedrooms'].notna().sum() == 0:
-    raise ValueError("No valid Bedrooms values found.")
+# Task 3: Missing values before filling
+check_columns = ['bedrooms', 'bathrooms', 'sqft_living', 'price']
 
-data['bedrooms'] = data['bedrooms'].fillna(
-    data['bedrooms'].mode()[0]
-)
+print("\nMissing Values Before Filling:")
+print(data[check_columns].isnull().sum())
 
-# Fill missing Bathrooms with Mean
-if data['bathrooms'].notna().sum() == 0:
-    raise ValueError("No valid Bathrooms values found.")
+# Task 5: Convert columns to numeric
+# (done before filling, so any text values become NaN and get filled too)
+for col in check_columns:
+    data[col] = pd.to_numeric(data[col], errors='coerce')
 
-data['bathrooms'] = data['bathrooms'].fillna(
-    data['bathrooms'].mean()
-)
+# Task 4: Fill missing values
+for col in check_columns:
+    if data[col].notna().sum() == 0:
+        raise ValueError(f"No valid values in {col}")
 
-# Fill missing Sqft_living with Mean
-if data['sqft_living'].notna().sum() == 0:
-    raise ValueError("No valid Sqft_living values found.")
+data['bedrooms'] = data['bedrooms'].fillna(data['bedrooms'].mode()[0])
+data['bathrooms'] = data['bathrooms'].fillna(data['bathrooms'].mean())
+data['sqft_living'] = data['sqft_living'].fillna(data['sqft_living'].mean())
+data['price'] = data['price'].fillna(data['price'].mean())
 
-data['sqft_living'] = data['sqft_living'].fillna(
-    data['sqft_living'].mean()
-)
+# Missing values after filling
+print("\nMissing Values After Filling:")
+print(data[check_columns].isnull().sum())
 
-# Fill missing Price with Mean
-if data['price'].notna().sum() == 0:
-    raise ValueError("No valid Price values found.")
+print("\nData Types (after conversion):")
+print(data[check_columns].dtypes)
 
-data['price'] = data['price'].fillna(
-    data['price'].mean()
-)
+print("\nData Cleaning Completed! Dataset is ready for analysis.")
 
-# Display cleaned data
-print("\nCleaned Data:")
-print(data[columns].head())
 
-# Missing values after cleaning
-print("\nMissing Values After Handling:")
-print(data[columns].isnull().sum())
+# =====================================================================================
+# SCENARIO 2: LINE GRAPH (PRICE TREND)                                        (EASY)
+# =====================================================================================
+# Task 1: Select id & price.
+# Task 2: Take the first 10 rows only.
+# Task 3: Convert the price into a NumPy array.
+# Task 4: Plot a line graph: X-axis -> Index [0-9], Y-axis -> Price.
+# Task 5: Add the title and labels.
+# Task 6: Save the graph: plt.savefig("house_prices_line.png")
+# =====================================================================================
 
-# Display data types
-print("\nData Types:")
-print(data.dtypes)
+print_heading("SCENARIO 2: LINE GRAPH (PRICE TREND)")
 
-print("\nData Preprocessing Completed!")
-
-# Create folder to save graphs
-output_folder = "pictorial_analysis"
-
-os.makedirs(output_folder, exist_ok=True)
-
-# ================================================================
-# SCENARIO 2: LINE GRAPH (HOUSE PRICE TREND)
-# ================================================================
-
-# 1. Select first 10 houses.
-# 2. Select House ID and Price.
-# 3. Convert Price into NumPy array.
-# 4. Plot line graph:
-#    X-axis -> House Index
-#    Y-axis -> House Price
-# 5. Add title and axis labels.
-# 6. Save the graph.
-# ================================================================
-
-# Select first 10 houses
-
+# Task 1 & 2: Select columns and first 10 rows
 first_ten = data[['id', 'price']].head(10)
 
 print("\nFirst 10 Houses:")
 print(first_ten)
 
-# Convert Price into NumPy array
+# Task 3: NumPy array
 prices_ten = first_ten['price'].to_numpy()
 
 print("\nNumPy Price Array:")
 print(prices_ten)
 
-# Plot line graph
+# Task 4, 5, 6: Line graph
 plt.figure(figsize=(10, 5))
-
-plt.plot(
-    np.arange(len(prices_ten)),
-    prices_ten,
-    marker='o',
-    color='blue'
-)
-
+plt.plot(np.arange(len(prices_ten)), prices_ten, marker='o')
 plt.title("House Prices - First 10 Houses")
-plt.xlabel("House Index")
-plt.ylabel("House Price")
-
+plt.xlabel("Index")
+plt.ylabel("Price")
+plt.xticks(np.arange(len(prices_ten)))
 plt.grid(True)
-plt.tight_layout()
+save_graph("house_prices_line.png")
 
-# Save graph
-plt.savefig(
-    os.path.join(output_folder, "house_prices_line.png")
-)
+# Results
+highest_i = np.argmax(prices_ten)
+lowest_i = np.argmin(prices_ten)
 
-plt.show()
-plt.close()
+print(f"\nHighest Priced House : id {first_ten['id'].iloc[highest_i]} "
+      f"-> ${prices_ten[highest_i]:,.0f} (index {highest_i})")
+print(f"Lowest Priced House  : id {first_ten['id'].iloc[lowest_i]} "
+      f"-> ${prices_ten[lowest_i]:,.0f} (index {lowest_i})")
 
-# Find highest and lowest priced houses in first 10
-highest_i = prices_ten.argmax()
-lowest_i = prices_ten.argmin()
 
-print(
-    "\nHighest Priced House:",
-    first_ten['id'].iloc[highest_i],
-    prices_ten[highest_i]
-)
+# =====================================================================================
+# SCENARIO 3: FILTERING + BAR CHART                                    
+# =====================================================================================
+# Task 1: Filter houses where price > 1000000.
+# Task 2: Count the number of houses per bedrooms.
+# Task 3: Select top bedroom categories.
+# Task 4: Convert results to NumPy arrays.
+# Task 5: Plot a bar chart: X-axis -> Bedrooms, Y-axis -> Count.
+# Task 6: Rotate labels if needed.
+# Task 7: Save graph: plt.savefig("expensive_houses_bar.png")
+# =====================================================================================
 
-print(
-    "Lowest Priced House:",
-    first_ten['id'].iloc[lowest_i],
-    prices_ten[lowest_i]
-)
+print_heading("SCENARIO 3: FILTERING + BAR CHART (PRICE > $1,000,000)")
 
-# ================================================================
-# SCENARIO 3: FILTERING + BAR CHART
-# ================================================================
-
-# 1. Filter houses where:
-#    Price > 1000000
-# 2. Count expensive houses by Bedrooms.
-# 3. Select top 10 bedroom categories.
-# 4. Convert results into NumPy arrays.
-# 5. Plot bar chart:
-#    X-axis -> Bedrooms
-#    Y-axis -> Number of Houses
-# 6. Rotate x-axis labels.
-# 7. Save the graph.
-# ================================================================
-
-# Filter expensive houses
+# Task 1: Filter expensive houses
 expensive_houses = data[data['price'] > 1000000]
 
-print("\nTotal Houses:", len(data))
+print(f"\nTotal Houses     : {len(data)}")
+print(f"Expensive Houses : {len(expensive_houses)} "
+      f"({len(expensive_houses) / len(data) * 100:.1f}%)")
 
-print(
-    "Expensive Houses (Above 1 Million):",
-    len(expensive_houses)
-)
+# Task 2: Count expensive houses per bedrooms
+expensive_by_bedroom = expensive_houses['bedrooms'].value_counts()
 
-print("\nExpensive Houses:")
-print(expensive_houses.head())
-
-# Count expensive houses by Bedrooms
-bedroom_counts = expensive_houses['bedrooms'].value_counts()
+# Task 3: Top 10 bedroom categories (sorted by number of bedrooms)
+top_bedrooms = expensive_by_bedroom.head(10).sort_index()
 
 print("\nExpensive Houses by Bedrooms:")
-print(bedroom_counts)
+print(top_bedrooms)
 
-# Select top 10 bedroom categories
-top_10 = bedroom_counts.head(10).sort_index()
+# Task 4: NumPy arrays
+bedroom_labels = top_bedrooms.index.to_numpy().astype(int).astype(str)
+bedroom_counts = top_bedrooms.to_numpy()
 
-print("\nTop 10 Bedroom Categories:")
-print(top_10)
-
-# Convert into NumPy arrays
-bedrooms = top_10.index.to_numpy()
-counts = top_10.values
-
-# Plot bar chart
+# Task 5, 6, 7: Bar chart
 plt.figure(figsize=(10, 5))
-
-plt.bar(
-    bedrooms.astype(str),
-    counts,
-    color='orange'
-)
-
+plt.bar(bedroom_labels, bedroom_counts)
 plt.title("Expensive Houses by Bedrooms")
-plt.xlabel("Number of Bedrooms")
+plt.xlabel("Bedrooms")
 plt.ylabel("Number of Houses")
-
 plt.xticks(rotation=45)
-plt.tight_layout()
+save_graph("expensive_houses_bar.png")
 
-# Save graph
-plt.savefig(
-    os.path.join(output_folder, "expensive_houses_bar.png")
-)
+# Results
+top_bedroom = expensive_by_bedroom.idxmax()
 
-plt.show()
-plt.close()
+print(f"\nMost common bedroom count among expensive houses: {int(top_bedroom)} bedrooms "
+      f"({expensive_by_bedroom.max()} houses, "
+      f"{expensive_by_bedroom.max() / len(expensive_houses) * 100:.1f}%)")
 
-# ================================================================
-# SCENARIO 4: AGGREGATION + PIE CHART
-# ================================================================
 
-# 1. Count number of houses per Bedroom category.
-# 2. Select top 5 bedroom categories.
-# 3. Prepare labels and values.
-# 4. Plot pie chart:
-#    Labels -> Bedroom Categories
-#    Values -> Number of Houses
-# 5. Add percentage labels using autopct.
-# 6. Save the graph.
-# ================================================================
+# =====================================================================================
+# SCENARIO 4: PIE CHART (BEDROOM DISTRIBUTION) + SAVE                   
+# =====================================================================================
+# Task 1: Count the number of houses by bedrooms.
+# Task 2: Select the top 5 bedroom categories.
+# Task 3: Prepare labels and values.
+# Task 4: Plot a pie chart.
+# Task 5: Add percentage labels using autopct (e.g., '%.1f%%').
+# Task 6: Save the graph: plt.savefig("bedroom_distribution.png")
+# =====================================================================================
 
-# Count houses per Bedroom category
+print_heading("SCENARIO 4: PIE CHART (BEDROOM DISTRIBUTION)")
 
+# Task 1: Count houses by bedrooms
 bedroom_distribution = data['bedrooms'].value_counts()
 
 print("\nHouses per Bedroom Category:")
 print(bedroom_distribution)
 
-# Select top 5 categories
-
+# Task 2: Top 5 categories
 top_5 = bedroom_distribution.head(5)
 
-print("\nTop 5 Bedroom Categories:")
-print(top_5)
+# Task 3: Labels and values
+pie_labels = top_5.index.astype(int).astype(str)
+pie_values = top_5.to_numpy()
 
-# Prepare labels and values
-
-labels = top_5.index.astype(str)
-values = top_5.values
-
-# Plot pie chart
-
+# Task 4, 5, 6: Pie chart
 plt.figure(figsize=(8, 8))
+plt.pie(pie_values, labels=pie_labels, autopct='%.1f%%', startangle=90)
+plt.title("Top 5 Bedroom Categories Distribution")
+save_graph("bedroom_distribution.png")
 
-plt.pie(
-    values,
-    labels=labels,
-    autopct='%1.1f%%',
-    startangle=90
-)
+# Results (share within the top 5, same as the pie chart)
+print("\nTop 5 Bedroom Categories (share of pie):")
+for label, value in zip(pie_labels, pie_values):
+    print(f"{label} bedrooms: {value} houses ({value / pie_values.sum() * 100:.1f}%)")
 
-plt.title("Distribution of Houses by Bedrooms")
+three_four_share = top_5.reindex([3, 4], fill_value=0).sum() / pie_values.sum() * 100
 
-plt.tight_layout()
+print(f"\nMost common bedroom category : {int(bedroom_distribution.idxmax())} bedrooms")
+print(f"3 + 4 bedroom houses share   : {three_four_share:.1f}% of the top 5")
+print(f"Smallest slice in top 5      : {pie_labels[-1]} bedrooms "
+      f"({pie_values[-1] / pie_values.sum() * 100:.1f}%)")
 
-# Save graph
-plt.savefig(
-    os.path.join(output_folder, "bedroom_distribution.png")
-)
 
-plt.show()
-plt.close()
+# =====================================================================================
+# SCENARIO 5: ADVANCED ANALYSIS + MULTIPLE GRAPHS                           
+# =====================================================================================
+# Task 1: Feature creation - new column Price Category:
+#         price >= 1000000     -> "Luxury"
+#         500000 - 999999      -> "Mid Range"
+#         price < 500000       -> "Affordable"
+# Task 2: Convert the price column to a NumPy array and
+#         calculate price differences using np.diff().
+# Task 3: Visualizations:
+#         Fig 5.1 -> Line graph: price trend of all houses
+#         Fig 5.2 -> Stacked bar chart: price category per bedroom
+#         Fig 5.3 -> Histogram: distribution of house prices
+# Task 4/5: Save all graphs:
+#         plt.savefig("price_trend.png")
+#         plt.savefig("price_category_stacked.png")
+#         plt.savefig("price_histogram.png")
+# Task 6: Identify:
+#         1. Which bedroom category has the most expensive houses?
+#         2. Which price category is most common?
+#         3. What is the distribution pattern of house prices?
+#            (Right-skewed? Normal? Concentrated in a lower price range?)
+# =====================================================================================
 
-# Find bedroom category with most houses
-print(
-    "\nBedroom Category with Most Houses:",
-    bedroom_distribution.idxmax()
-)
+print_heading("SCENARIO 5: ADVANCED ANALYSIS + MULTIPLE GRAPHS")
 
-# ================================================================
-# SCENARIO 5: ADVANCED ANALYSIS
-# ================================================================
-
-# 1. Create a new column:
-#    Price_Category:
-#    Price >= 1000000 -> Luxury
-#    500000 <= Price < 1000000 -> Mid Range
-#    Price < 500000 -> Affordable
-#
-# 2. Use NumPy to:
-#    Calculate price differences using np.diff().
-#
-# 3. Plot trend of:
-#    Prices of all houses.
-#
-# 4. Stacked Bar Chart:
-#    Show count of Price_Category per Bedroom.
-#
-# 5. Histogram:
-#    Plot distribution of House Prices.
-# ================================================================
-
-# PART 1: FEATURE ENGINEERING
-
-# Create Price_Category column
-conditions = [
+# Task 1: Feature creation
+price_conditions = [
     data['price'] >= 1000000,
     (data['price'] >= 500000) & (data['price'] < 1000000),
     data['price'] < 500000
 ]
+price_categories = ['Luxury', 'Mid Range', 'Affordable']
 
-categories = [
-    'Luxury',
-    'Mid Range',
-    'Affordable'
-]
-
-data['Price_Category'] = np.select(
-    conditions,
-    categories,
-    default='Affordable'
-)
-
-
-print("\nPrice Categories:")
-print(data['Price_Category'].value_counts())
-
-# Display price category
+data['Price_Category'] = np.select(price_conditions, price_categories, default='Affordable')
 
 print("\nPrice Category Details:")
 print(data[['price', 'Price_Category']].head())
 
-
-# PART 2: NUMPY ANALYSIS
-
-
-# Convert Price into NumPy array
-
+# Task 2: NumPy array and np.diff
 prices = data['price'].to_numpy()
-
-
-# Calculate price differences
-
 differences = np.diff(prices)
 
-
-print("\nFirst 10 Price Differences:")
+print("\nFirst 10 Price Differences (np.diff):")
 print(np.round(differences[:10], 2))
 
+print(f"\nBiggest Price Increase (row to row) : ${differences.max():,.0f}")
+print(f"Biggest Price Decrease (row to row) : ${differences.min():,.0f}")
+print(f"Average Absolute Price Change       : ${np.abs(differences).mean():,.0f}")
 
-if len(differences) > 0:
-
-    print(
-        "\nBiggest Price Increase:",
-        round(differences.max(), 2)
-    )
-
-    print(
-        "Biggest Price Decrease:",
-        round(differences.min(), 2)
-    )
-
-    print(
-        "Average Absolute Price Change:",
-        round(np.abs(differences).mean(), 2)
-    )
-
-
-# PART 3: VISUALIZATIONS
-
-
-# 1. LINE GRAPH: PRICE TREND
-
-plt.figure(figsize=(10, 5))
-
-plt.plot(
-    np.arange(len(prices)),
-    prices,
-    color='green'
-)
-
+# Task 3 & 4: Fig 5.1 - House price trend
+plt.figure(figsize=(12, 5))
+plt.plot(np.arange(len(prices)), prices, linewidth=0.8)
 plt.title("Price Trend of All Houses")
 plt.xlabel("House Index")
-plt.ylabel("House Price")
-
+plt.ylabel("Price")
 plt.grid(True)
-plt.tight_layout()
+save_graph("price_trend.png")
 
-
-# Save graph
-
-plt.savefig(
-    os.path.join(output_folder, "price_trend.png")
-)
-
-plt.show()
-plt.close()
-
-
-# 2. STACKED BAR CHART: PRICE CATEGORY PER BEDROOM
-
-
-category_counts = pd.crosstab(
-    data['bedrooms'],
-    data['Price_Category']
-)
-
-
-# Ensure consistent category order
-
+# Task 3 & 4: Fig 5.2 - Price category distribution by bedrooms (stacked bar)
+category_counts = pd.crosstab(data['bedrooms'].astype(int), data['Price_Category'])
 category_counts = category_counts.reindex(
-    columns=['Affordable', 'Mid Range', 'Luxury'],
-    fill_value=0
+    columns=['Affordable', 'Luxury', 'Mid Range'], fill_value=0
 )
 
-
-# Plot stacked bar chart
-
-category_counts.plot(
-    kind='bar',
-    stacked=True,
-    figsize=(12, 6),
-    color=['skyblue', 'orange', 'green']
-)
-
-plt.title("Price Category Distribution per Bedroom")
-plt.xlabel("Number of Bedrooms")
+category_counts.plot(kind='bar', stacked=True, figsize=(12, 6))
+plt.title("Price Category per Bedroom")
+plt.xlabel("Bedrooms")
 plt.ylabel("Number of Houses")
-
-plt.xticks(rotation=45)
+plt.xticks(rotation=0)
 plt.legend(title="Price Category")
-
-plt.tight_layout()
-
-
-# Save graph
-
-plt.savefig(
-    os.path.join(output_folder, "price_category_stacked.png")
-)
-
-plt.show()
-plt.close()
-
+save_graph("price_category_stacked.png")
 
 print("\nPrice Category per Bedroom:")
 print(category_counts)
 
-
-# 3. HISTOGRAM: HOUSE PRICE DISTRIBUTION
-
-
+# Task 3 & 4: Fig 5.3 - Price distribution (histogram)
 plt.figure(figsize=(10, 5))
-
-plt.hist(
-    prices,
-    bins=30,
-    color='purple',
-    edgecolor='black'
-)
-
+plt.hist(prices, bins=30, edgecolor='black')
 plt.title("Distribution of House Prices")
 plt.xlabel("House Price")
 plt.ylabel("Frequency")
-
 plt.grid(axis='y', alpha=0.3)
-plt.tight_layout()
+save_graph("price_histogram.png")
 
 
-# Save graph
+# Task 6: Identify the answers
+print_heading("SCENARIO 5 - ANSWERS")
 
-plt.savefig(
-    os.path.join(output_folder, "price_histogram.png")
-)
-
-plt.show()
-plt.close()
-
-
-# ================================================================
-# PART 6: FINAL PROJECT INSIGHTS
-# ================================================================
-
-
-print("\n====================================")
-print("          PROJECT INSIGHTS")
-print("====================================")
-
-
-# 1. Bedroom category with highest average house price
-
+# Question 1: Bedroom category with the most expensive houses
 average_by_bedroom = data.groupby('bedrooms')['price'].mean()
+luxury_by_bedroom = category_counts['Luxury']
+luxury_share = (category_counts['Luxury'] / category_counts.sum(axis=1) * 100).round(1)
 
-max_by_bedroom = data.groupby('bedrooms')['price'].max()
-
-
-print("\nAverage House Price per Bedroom:")
-print(average_by_bedroom.round(2))
-
-
-print("\nMaximum House Price per Bedroom:")
-print(max_by_bedroom)
-
-
-print(
-    "\nBedroom Category with Highest Average Price:",
-    average_by_bedroom.idxmax()
-)
-
-print(
-    "Highest Average House Price:",
-    round(average_by_bedroom.max(), 2)
-)
-
-
-# Find most expensive house
+print("\n1. Which bedroom category has the most expensive houses?")
+print(f"   Most luxury houses (count)  : {luxury_by_bedroom.idxmax()} bedrooms "
+      f"({luxury_by_bedroom.max()} luxury houses)")
+print(f"   Highest average price       : {int(average_by_bedroom.idxmax())} bedrooms "
+      f"(${average_by_bedroom.max():,.0f})")
+print("   Luxury share per bedroom count (%):")
+print(luxury_share.to_string())
 
 most_expensive = data.loc[data['price'].idxmax()]
+print(f"   Most expensive house        : id {most_expensive['id']}, "
+      f"${most_expensive['price']:,.0f}, {int(most_expensive['bedrooms'])} bedrooms, "
+      f"{most_expensive['bathrooms']} bathrooms, {most_expensive['sqft_living']:,.0f} sqft")
 
-print("\nMost Expensive House:")
+# Question 2: Most common price category
+category_distribution = data['Price_Category'].value_counts()
 
-print("House ID:", most_expensive['id'])
-print("Price:", most_expensive['price'])
-print("Bedrooms:", most_expensive['bedrooms'])
-print("Bathrooms:", most_expensive['bathrooms'])
-print("Living Area:", most_expensive['sqft_living'])
+print("\n2. Which price category is most common?")
+for name, count in category_distribution.items():
+    print(f"   {name:10s}: {count} houses ({count / len(data) * 100:.1f}%)")
+print(f"   Most common: {category_distribution.idxmax()}")
 
-
-# 2. Most common Price Category
-
-common_category = data['Price_Category'].value_counts()
-
-
-print("\nPrice Category Distribution:")
-print(common_category)
-
-
-if not common_category.empty:
-
-    print(
-        "\nMost Common Price Category:",
-        common_category.index[0]
-    )
-
-    print(
-        "Number of Houses:",
-        common_category.iloc[0]
-    )
-
-    print(
-        "Percentage:",
-        round(
-            common_category.iloc[0] / len(data) * 100,
-            1
-        ),
-        "%"
-    )
-
-
-# 3. House Price Distribution Analysis
-
-
+# Question 3: Distribution pattern of house prices
 mean_price = prices.mean()
 median_price = np.median(prices)
-std_price = prices.std()
-
 skewness = data['price'].skew()
-
-
-print("\nHouse Price Distribution Statistics:")
-
-print(f"Mean Price: {mean_price:.2f}")
-print(f"Median Price: {median_price:.2f}")
-print(f"Standard Deviation: {std_price:.2f}")
-
-print(f"Minimum Price: {prices.min():.2f}")
-print(f"Maximum Price: {prices.max():.2f}")
-
-print(f"Skewness: {skewness:.2f}")
-
-
-# Calculate percentage of houses below $500,000
-
 below_500000 = (prices < 500000).mean() * 100
 
-print(
-    f"Percentage of Houses Below $500,000: "
-    f"{below_500000:.1f}%"
-)
+print("\n3. What is the distribution pattern of house prices?")
+print(f"   Mean price          : ${mean_price:,.0f}")
+print(f"   Median price        : ${median_price:,.0f}")
+print(f"   Standard deviation  : ${prices.std():,.0f}")
+print(f"   Minimum price       : ${prices.min():,.0f}")
+print(f"   Maximum price       : ${prices.max():,.0f}")
+print(f"   Skewness            : {skewness:.2f}")
+print(f"   Houses below $500K  : {below_500000:.1f}%")
 
-
-# Distribution interpretation
-
-if pd.isna(skewness):
-
-    print("Pattern: Skewness cannot be determined.")
-
-elif skewness > 0.5:
-
-    print("Pattern: RIGHT-SKEWED distribution.")
-
+if skewness > 0.5:
+    print("   Pattern: RIGHT-SKEWED - most prices are concentrated in the lower range,")
+    print("            with a few very expensive houses (outliers).")
 elif skewness < -0.5:
-
-    print("Pattern: LEFT-SKEWED distribution.")
-
+    print("   Pattern: LEFT-SKEWED distribution.")
 else:
+    print("   Pattern: APPROXIMATELY NORMAL (symmetric) distribution.")
 
-    print("Pattern: APPROXIMATELY SYMMETRIC distribution.")
+
+# =====================================================================================
+# FINAL CONCLUSION
+# =====================================================================================
+
+print_heading("FINAL CONCLUSION")
+
+print(f"Dataset size            : {len(data)} houses, no missing values after cleaning")
+print(f"Expensive houses (> $1M): {len(expensive_houses)} "
+      f"({len(expensive_houses) / len(data) * 100:.1f}%)")
+print(f"Top bedroom (expensive) : {int(top_bedroom)} bedrooms")
+print(f"Most common bedrooms    : {int(bedroom_distribution.idxmax())} bedrooms")
+print(f"Most common category    : {category_distribution.idxmax()}")
+print(f"Price distribution      : mean ${mean_price:,.0f} > median ${median_price:,.0f}, "
+      f"skewness {skewness:.2f}")
+print("House prices are mostly concentrated in the lower and mid ranges,")
+print("while luxury houses are fewer in number.")
 
 
-# ================================================================
+# =====================================================================================
 # PROJECT COMPLETED
-# ================================================================
+# =====================================================================================
 
+print_heading("PROJECT COMPLETED!")
 
-print("\n====================================")
-print("       PROJECT COMPLETED!")
-print("====================================")
-
-print("\nAll graphs saved successfully in:")
-print(os.path.abspath(output_folder))
-
-print("\nTotal Graphs Generated: 6")
+print("All graphs saved in:", os.path.abspath(output_folder))
+print("Total Graphs Generated: 6")
