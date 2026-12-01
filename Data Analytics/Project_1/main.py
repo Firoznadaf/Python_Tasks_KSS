@@ -1,7 +1,31 @@
 
-#=======================================================================================
-#Project Title:Railway Gauges
-#=======================================================================================
+# =====================================================================================
+# PROJECT TITLE: RAILWAY GAUGES DATA ANALYSIS
+# =====================================================================================
+# DATASET      : railway_gauges.csv (gauge_type, country, track_length, railway_line, ...)
+# TOOLS USED   : Pandas (data analysis), NumPy (calculations), Matplotlib (graphs),
+#                Seaborn (data visualization)
+#
+# STORY:
+# Railway gauges play an important role in railway transportation across the world.
+# Different countries use different track gauges depending on their railway systems,
+# geographical conditions, and transportation requirements.
+#
+# In this project, we explore railway gauge data, clean missing values, analyze
+# different gauge types, compare their usage, and visualize railway gauge patterns.
+#
+# Finally, we answer three important questions:
+#
+# "Which railway gauge type is most commonly used?
+#  Which country has the highest railway track length?
+#  What is the distribution pattern of different railway gauges?"
+#
+# HOW TO RUN : Keep this main.py file and the CSV dataset in the same folder, then
+#              run: python main.py
+#
+# NOTE       : Graphs are saved in the current folder (and summary charts in the
+#              "graphs" folder, if created below).
+# =====================================================================================
 
 # import libraries
 import pandas as pd
