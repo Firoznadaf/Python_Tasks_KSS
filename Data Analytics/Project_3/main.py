@@ -2,9 +2,8 @@
 # =====================================================================================
 # PROJECT TITLE: SCOTTISH HILLS DATA ANALYSIS
 # =====================================================================================
-# DATASET      : scottish_hills.csv (Hill Name, Height, Latitude, Longitude, ...)
-# TOOLS USED   : Pandas (data analysis), NumPy (calculations), Matplotlib (graphs),
-#                Seaborn (data visualization)
+# DATASET      : scottish_hills.csv
+# TOOLS USED   : Pandas, NumPy, Matplotlib
 #
 # STORY:
 # Scotland is famous for its beautiful hills and mountain landscapes. Scottish hills
@@ -18,11 +17,10 @@
 #  Which hill category has the most hills?
 #  What is the distribution pattern of hill heights?"
 #
-# HOW TO RUN : Keep this main.py file and the CSV dataset in the same folder, then
-#              run: python main.py
+# HOW TO RUN:
+# Keep this main.py file and the CSV dataset in the Project_3 folder,
+# then run: python main.py
 #
-# NOTE       : Graphs are saved in the current folder (and summary charts in the
-#              "graphs" folder, if created below).
 # =====================================================================================
 
 # Import libraries
@@ -32,29 +30,41 @@ import matplotlib.pyplot as plt
 import os
 
 
+# =====================================================================================
+# PROJECT FOLDER PATH
+# =====================================================================================
+
+project_folder = r"C:\Python\Data Analytics\Project_3"
+
+# Load dataset
+data = pd.read_csv(
+    os.path.join(project_folder, "scottish_hills.csv")
+)
+
+# Create folder to save graphs
+output_folder = os.path.join(
+    project_folder,
+    "pictorial_analysis"
+)
+
+os.makedirs(output_folder, exist_ok=True)
+
+
 """================================================================
 SCENARIO 1: DATA LOADING & PREPROCESSING
 ===================================================================
 
 1. Load the dataset using Pandas.
-2. Display:
-   First 5 rows (head())
-   Last 5 rows (tail())
-   Shape of dataset (rows and columns)
-3. Check required columns.
-4. Check for missing values in:
-   Height, Latitude, Longitude
-5. Handle missing values:
-   Fill numeric column Height with mean
-   Fill Latitude and Longitude with median
-6. Create a new column:
+2. Display first 5 rows and last 5 rows.
+3. Display shape and column names.
+4. Check required columns.
+5. Check missing values in Height, Latitude and Longitude.
+6. Handle missing values:
+   Height → Mean
+   Latitude and Longitude → Median
+7. Create a new column:
    Region using Latitude and Longitude.
 ================================================================"""
-
-# Load dataset
-data = pd.read_csv(
-    r"C:\Python\Data Analytics\Project_3\scottish_hills.csv"
-)
 
 # Display first 5 rows
 print("\nFirst 5 rows:")
@@ -149,13 +159,6 @@ print(data.dtypes)
 
 print("\nData preprocessing completed!")
 
-# Create folder to save graphs
-output_folder = (
-    r"C:\Python\Data Analytics\Project_3\pictorial_analysis"
-)
-
-os.makedirs(output_folder, exist_ok=True)
-
 
 """================================================================
 SCENARIO 2: LINE GRAPH (HEIGHT TREND)
@@ -164,12 +167,8 @@ SCENARIO 2: LINE GRAPH (HEIGHT TREND)
 1. Select first 10 hills.
 2. Select Hill Name and Height.
 3. Convert Height into NumPy array.
-4. Plot a line graph:
-   X-axis → Hill Index
-   Y-axis → Height
-5. Add:
-   Title: Height Variation of First 10 Hills
-   Axis labels.
+4. Plot a line graph.
+5. Add title and axis labels.
 6. Save the graph.
 ================================================================"""
 
@@ -210,7 +209,7 @@ plt.savefig(
 plt.show()
 plt.close()
 
-# Find highest and lowest hills
+# Find highest and lowest hills among first 10
 highest_i = heights_ten.argmax()
 lowest_i = heights_ten.argmin()
 
@@ -231,14 +230,11 @@ print(
 SCENARIO 3: FILTERING + BAR CHART
 ===================================================================
 
-1. Filter dataset where:
-   Height > 900
+1. Filter dataset where Height > 900.
 2. Count number of tall hills per Region.
-3. Select top 4 Regions using Pandas.
+3. Select top 4 Regions.
 4. Convert results into NumPy arrays.
-5. Plot a bar chart:
-   X-axis → Region
-   Y-axis → Number of Hills
+5. Plot a bar chart.
 6. Rotate x-axis labels.
 7. Save the graph.
 ================================================================"""
@@ -306,12 +302,10 @@ SCENARIO 4: AGGREGATION + PIE CHART
 ===================================================================
 
 1. Count number of hills per Region.
-2. Select top 5 Regions using Pandas.
+2. Select top 5 Regions.
 3. Prepare labels and values.
-4. Plot a pie chart:
-   Labels → Region
-   Values → Number of Hills
-5. Add percentage labels (autopct).
+4. Plot a pie chart.
+5. Add percentage labels.
 6. Save the graph.
 ================================================================"""
 
@@ -342,7 +336,6 @@ plt.pie(
 )
 
 plt.title("Distribution of Hills by Region")
-
 plt.tight_layout()
 
 # Save graph
@@ -364,23 +357,20 @@ print(
 SCENARIO 5: ADVANCED ANALYSIS
 ===================================================================
 
-1. Create a new column:
-   Height_Category:
+1. Create Height_Category:
    Height >= 1000 → Very High
    800 <= Height < 1000 → High
    Height < 800 → Moderate
 
-2. Use NumPy to:
-   Calculate height differences using np.diff().
+2. Use NumPy np.diff() to calculate height differences.
 
-3. Plot trend of:
-   Height of all hills.
+3. Plot height trend of all hills.
 
-4. Stacked Bar Chart:
-   Show count of Height_Category per Region.
+4. Create stacked bar chart:
+   Height_Category per Region.
 
-5. Histogram:
-   Plot distribution of Height.
+5. Create histogram:
+   Distribution of Height.
 ================================================================"""
 
 # PART 1: FEATURE ENGINEERING
@@ -430,7 +420,6 @@ if len(differences) > 0:
 
 
 # PART 3: VISUALIZATIONS
-
 
 # 1. LINE GRAPH: HEIGHT TREND
 
@@ -638,9 +627,9 @@ else:
     print("Pattern: APPROXIMATELY SYMMETRIC distribution.")
 
 
-# ================================================================
+# =====================================================================================
 # PROJECT COMPLETED
-# ================================================================
+# =====================================================================================
 
 print("\n====================================")
 print("       PROJECT COMPLETED!")
