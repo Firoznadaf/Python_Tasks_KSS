@@ -1,7 +1,30 @@
 
-# ================================================================
+# ====================================================================================
 # PROJECT TITLE: IGN DATA ANALYSIS
-# ================================================================
+# ====================================================================================
+# DATASET      : IGN.csv (title, score, genre, platform, release_year, ...)
+# TOOLS USED   : Pandas (data analysis), NumPy (calculations), Matplotlib (graphs),
+#                Seaborn (data visualization)
+#
+# STORY:
+# The video game industry has grown into one of the world's largest entertainment
+# industries. Thousands of games are released across different platforms and genres.
+# In this project, we explore the IGN video game dataset, clean missing values,
+# analyze game ratings, compare genres and platforms, and visualize gaming trends.
+#
+# Finally, we answer three important questions:
+#
+# "Which video game genre has the highest average rating?
+#  Which gaming platform has the most games?
+#  What is the distribution pattern of video game ratings?"
+#
+# HOW TO RUN : Keep this main.py file and the CSV dataset in the same folder, then
+#              run: python main.py
+#
+# NOTE       : Graphs are saved in the current folder (and summary charts in the
+#              "graphs" folder, if created below).
+# ====================================================================================
+
 
 # import libraries.
 import numpy as np
@@ -11,7 +34,7 @@ import os
 
 """================================================================
 SCENARIO 1: DATA LOADING & PREPROCESSING
- ================================================================
+================================================================
 1. Load the dataset using Pandas. 
 2. Display: 
    First 5 rows (head()) 
