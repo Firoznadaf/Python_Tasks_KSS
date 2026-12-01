@@ -51,9 +51,24 @@ import os
 #    Price -> Mean
 # ================================================================
 
-# Load dataset
-data = pd.read_csv("kc_house_data.csv")
+# =====================================================================================
+# PROJECT FOLDER PATH
+# =====================================================================================
 
+project_folder = r"C:\Python\Data Analytics\Project_4"
+
+# Load dataset
+data = pd.read_csv(
+    os.path.join(project_folder, "kc_house_data.csv")
+)
+
+# Create folder to save graphs
+output_folder = os.path.join(
+    project_folder,
+    "pictorial_analysis"
+)
+
+os.makedirs(output_folder, exist_ok=True)
 
 # Display first 5 rows
 print("\nFirst 5 Rows:")
