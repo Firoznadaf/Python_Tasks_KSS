@@ -1,7 +1,29 @@
 
-# ================================================================
+# =====================================================================================
 # PROJECT TITLE: SCOTTISH HILLS DATA ANALYSIS
-# ================================================================
+# =====================================================================================
+# DATASET      : scottish_hills.csv (Hill Name, Height, Latitude, Longitude, ...)
+# TOOLS USED   : Pandas (data analysis), NumPy (calculations), Matplotlib (graphs),
+#                Seaborn (data visualization)
+#
+# STORY:
+# Scotland is famous for its beautiful hills and mountain landscapes. Scottish hills
+# vary in height, location, and geographical features. In this project, we explore
+# Scottish hill data, clean missing values, analyze hill heights, compare different
+# hill categories, and visualize geographical patterns.
+#
+# Finally, we answer three important questions:
+#
+# "Which Scottish hill is the highest?
+#  Which hill category has the most hills?
+#  What is the distribution pattern of hill heights?"
+#
+# HOW TO RUN : Keep this main.py file and the CSV dataset in the same folder, then
+#              run: python main.py
+#
+# NOTE       : Graphs are saved in the current folder (and summary charts in the
+#              "graphs" folder, if created below).
+# =====================================================================================
 
 # Import libraries
 import numpy as np
