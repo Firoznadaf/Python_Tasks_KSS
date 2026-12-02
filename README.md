@@ -103,6 +103,8 @@ Learning Outcomes
 - Data analysis
 - Data visualization
 - Exploratory Data Analysis (EDA)
+Day 18: ML Introduction 
+Scikit-Learn
 
 🚀 Getting Started
 
