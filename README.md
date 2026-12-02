@@ -97,8 +97,6 @@ Technologies Used
 - Pandas
 - NumPy
 - Matplotlib
-- Seaborn
-- Scikit-learn
 
 Learning Outcomes
 - Data cleaning
