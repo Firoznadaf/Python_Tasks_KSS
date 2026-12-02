@@ -83,6 +83,28 @@ Generators and Decorators
 Data Processing and Analysis
 Real-world Problem-Solving Exercises
 
+Day 16 – Pandas DataFrame and Data Visualization 
+
+Day 17 – 5: Data Analytics Projects
+1. Railway Gauge Analysis – Analyze and visualize railway transportation data.
+3. IGN Game Reviews Analysis  – Analyze game reviews and ratings.
+4. Scottish Hills Analysis – Explore hill elevations and geographical data.
+5. House Price Prediction  – Analyze house prices and predict property values.
+6. Automobile Sales Analysis  – Analyze car sales and specifications.
+
+Technologies Used
+- Python
+- Pandas
+- NumPy
+- Matplotlib
+- Seaborn
+- Scikit-learn
+
+Learning Outcomes
+- Data cleaning
+- Data analysis
+- Data visualization
+- Exploratory Data Analysis (EDA)
 
 🚀 Getting Started
 
