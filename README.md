@@ -97,14 +97,15 @@ Technologies Used
 - Pandas
 - NumPy
 - Matplotlib
-- Seaborn
-- Scikit-learn
 
 Learning Outcomes
 - Data cleaning
 - Data analysis
 - Data visualization
 - Exploratory Data Analysis (EDA)
+
+Day 18: ML Introduction 
+Scikit-Learn
 
 🚀 Getting Started
 
