@@ -95,54 +95,54 @@ model1 = evaluate_model("Linear Regression", model1)
 # 2. Decision Tree Regressor
 # ============================================================
 
-print("\n3. Decision Tree Regressor")
+print("\n2. Decision Tree Regressor")
 
-model3 = DecisionTreeRegressor(random_state=42)
+model2 = DecisionTreeRegressor(random_state=42)
 
-model3 = evaluate_model("Decision Tree", model3)
+model2 = evaluate_model("Decision Tree", model2)
 
 
 # ============================================================
 # 3. Random Forest Regressor
 # ============================================================
 
-print("\n4. Random Forest Regressor")
+print("\n3. Random Forest Regressor")
 
-model4 = RandomForestRegressor(
+model3 = RandomForestRegressor(
     n_estimators=100,
     random_state=42,
     n_jobs=-1
 )
 
-model4 = evaluate_model("Random Forest", model4)
+model3 = evaluate_model("Random Forest", model3)
 
 
 # ============================================================
 # 4. Support Vector Regressor
 # ============================================================
 
-print("\n5. Support Vector Regressor")
+print("\n4. Support Vector Regressor")
 
-model5 = make_pipeline(
+model4 = make_pipeline(
     StandardScaler(),
     SVR()
 )
 
-model5 = evaluate_model("SVR", model5)
+model4 = evaluate_model("SVR", model4)
 
 
 # ============================================================
 # 5. KNN Regressor
 # ============================================================
 
-print("\n6. KNN Regressor")
+print("\n5. KNN Regressor")
 
-model6 = make_pipeline(
+model5 = make_pipeline(
     StandardScaler(),
     KNeighborsRegressor()
 )
 
-model6 = evaluate_model("KNN", model6)
+model5 = evaluate_model("KNN", model5)
 
 
 # ============================================================
@@ -171,15 +171,11 @@ print("\nBest Performing Algorithm:", best_algorithm)
 # Map algorithm names to their trained models
 models = {
     "Linear Regression": model1,
-    "Ridge Regression": model2,
-    "Decision Tree": model3,
-    "Random Forest": model4,
-    "SVR": model5,
-    "KNN": model6,
-    "Gradient Boosting": model7,
-    "ElasticNet": model8,
-    "AdaBoost": model9,
-    "Extra Trees": model10
+    "Decision Tree": model2,
+    "Random Forest": model3,
+    "SVR": model4,
+    "KNN": model5,
+ 
 }
 
 best_model = models[best_algorithm]
