@@ -107,6 +107,12 @@ Learning Outcomes
 Day 18: ML Introduction 
 Scikit-Learn
 
+Day 19: Iris Project
+
+Day 20: Algorithms using in project
+House Price Prediction 
+Car Price Prediction
+
 🚀 Getting Started
 
 Follow these steps to clone the repository to your local machine.
