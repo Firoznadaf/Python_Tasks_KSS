@@ -1,204 +1,171 @@
-
-# ============================================================
-# House Price Prediction using Regression Algorithms
+# Simple Regression Algorithms Code
 # Dataset: kc_house_data.csv
-# ============================================================
 
 # Import Libraries
-import numpy as np
 import pandas as pd
 
 from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import StandardScaler
-from sklearn.pipeline import make_pipeline
-
-from sklearn.linear_model import LinearRegression
+from sklearn.linear_model import LinearRegression, Ridge
 from sklearn.tree import DecisionTreeRegressor
-from sklearn.ensemble import RandomForestRegressor
+from sklearn.ensemble import RandomForestRegressor, GradientBoostingRegressor
 from sklearn.svm import SVR
 from sklearn.neighbors import KNeighborsRegressor
+from sklearn.metrics import mean_absolute_error
 
-from sklearn.metrics import mean_absolute_error, r2_score
 
-
-# ============================================================
 # Load Dataset
-# ============================================================
-
 df = pd.read_csv(r"C:\Python\Scikit-Learn\House Price Prediction\kc_house_data.csv")
 
+# Show first 5 rows
 print(df.head())
 
-# Selecting input features
+
+# Select simple input columns
 X = df[["bedrooms", "bathrooms", "sqft_living", "floors"]]
 
-# Target column
+# Target column (price)
 y = df["price"]
 
 
-# ============================================================
-# Split Dataset
-# ============================================================
-
+# Split data
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=42
 )
 
-print("-"*80)
-print("Training Data:", X_train.shape)
-print("Testing Data:", X_test.shape)
 
-
-# ============================================================
-# Store Model Performance
-# ============================================================
-
-results = []
-
-
-def evaluate_model(name, model):
-
-    model.fit(X_train, y_train)
-
-    y_pred = model.predict(X_test)
-
-    mae = mean_absolute_error(y_test, y_pred)
-    r2 = r2_score(y_test, y_pred)
-
-    print("\n" + "-"*60)
-    print(name)
-    print("MAE:", round(mae, 2))
-    print("R2 Score:", round(r2, 4))
-
-    results.append({
-        "Algorithm": name,
-        "MAE": mae,
-        "R2 Score": r2
-    })
-
-    return model
-
-
-# ============================================================
+# ------------------------------------------------
 # 1. Linear Regression
-# ============================================================
-
-print("\n1. Linear Regression")
+# ------------------------------------------------
+print("Linear Regression")
 
 model1 = LinearRegression()
+model1.fit(X_train, y_train)
 
-model1 = evaluate_model("Linear Regression", model1)
+pred1 = model1.predict(X_test)
 
-# ============================================================
-# 2. Decision Tree Regressor
-# ============================================================
-
-print("\n2. Decision Tree Regressor")
-
-model2 = DecisionTreeRegressor(random_state=42)
-
-model2 = evaluate_model("Decision Tree", model2)
+print("MAE:", mean_absolute_error(y_test, pred1))
 
 
-# ============================================================
-# 3. Random Forest Regressor
-# ============================================================
+# ------------------------------------------------
+# 2. Ridge Regression
+# ------------------------------------------------
+print("\nRidge Regression")
 
-print("\n3. Random Forest Regressor")
+model2 = Ridge()
+model2.fit(X_train, y_train)
 
-model3 = RandomForestRegressor(
-    n_estimators=100,
-    random_state=42,
-    n_jobs=-1
-)
+pred2 = model2.predict(X_test)
 
-model3 = evaluate_model("Random Forest", model3)
+print("MAE:", mean_absolute_error(y_test, pred2))
 
 
-# ============================================================
-# 4. Support Vector Regressor
-# ============================================================
+# ------------------------------------------------
+# 3. Decision Tree Regressor
+# ------------------------------------------------
+print("\nDecision Tree Regressor")
 
-print("\n4. Support Vector Regressor")
+model3 = DecisionTreeRegressor()
+model3.fit(X_train, y_train)
 
-model4 = make_pipeline(
-    StandardScaler(),
-    SVR()
-)
+pred3 = model3.predict(X_test)
 
-model4 = evaluate_model("SVR", model4)
-
-
-# ============================================================
-# 5. KNN Regressor
-# ============================================================
-
-print("\n5. KNN Regressor")
-
-model5 = make_pipeline(
-    StandardScaler(),
-    KNeighborsRegressor()
-)
-
-model5 = evaluate_model("KNN", model5)
+print("MAE:", mean_absolute_error(y_test, pred3))
 
 
-# ============================================================
-# Compare All Algorithms
-# ============================================================
+# ------------------------------------------------
+# 4. Random Forest Regressor
+# ------------------------------------------------
+print("\nRandom Forest Regressor")
 
-print("\n" + "="*80)
-print("COMPARISON OF ALL REGRESSION ALGORITHMS")
-print("="*80)
+model4 = RandomForestRegressor()
+model4.fit(X_train, y_train)
 
-comparison = pd.DataFrame(results)
+pred4 = model4.predict(X_test)
 
-comparison = comparison.sort_values(by="MAE")
-
-print(comparison.to_string(index=False))
+print("MAE:", mean_absolute_error(y_test, pred4))
 
 
-# ============================================================
-# Find Best Model
-# ============================================================
+# ------------------------------------------------
+# 5. Support Vector Regressor
+# ------------------------------------------------
+print("\nSupport Vector Regressor")
 
-best_algorithm = comparison.iloc[0]["Algorithm"]
+model5 = SVR()
+model5.fit(X_train, y_train)
 
-print("\nBest Performing Algorithm:", best_algorithm)
+pred5 = model5.predict(X_test)
 
-# Map algorithm names to their trained models
-models = {
-    "Linear Regression": model1,
-    "Decision Tree": model2,
-    "Random Forest": model3,
-    "SVR": model4,
-    "KNN": model5,
- 
-}
-
-best_model = models[best_algorithm]
+print("MAE:", mean_absolute_error(y_test, pred5))
 
 
-# ============================================================
-# Predict House Price for New Data
-# ============================================================
+# ------------------------------------------------
+# 6. KNN Regressor
+# ------------------------------------------------
+print("\nKNN Regressor")
 
-new_house = pd.DataFrame(
-    [[3, 2.5, 2000, 2]],
-    columns=["bedrooms", "bathrooms", "sqft_living", "floors"]
-)
+model6 = KNeighborsRegressor()
+model6.fit(X_train, y_train)
 
-predicted_price = best_model.predict(new_house)
+pred6 = model6.predict(X_test)
 
-print("\n" + "="*80)
-print("HOUSE PRICE PREDICTION")
-print("="*80)
+print("MAE:", mean_absolute_error(y_test, pred6))
 
-print("Bedrooms: 3")
-print("Bathrooms: 2.5")
-print("Living Area: 2000 sqft")
-print("Floors: 2")
 
-print("Predicted House Price: ${:,.2f}".format(
-    predicted_price[0]
-))
+# ------------------------------------------------
+# 7. Gradient Boosting Regressor
+# ------------------------------------------------
+print("\nGradient Boosting Regressor")
+
+model7 = GradientBoostingRegressor()
+model7.fit(X_train, y_train)
+
+pred7 = model7.predict(X_test)
+
+print("MAE:", mean_absolute_error(y_test, pred7))
+
+#--------------------------------------------------
+#8. Implementing ElasticNet Regression
+#--------------------------------------------------
+
+from sklearn.linear_model import ElasticNet
+model = ElasticNet()
+print(model)
+
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+
+print('-'*80)
+print("ElasticNet Performance:")
+print("MAE:",mean_absolute_error(y_test, y_pred))
+
+
+#------------------------------------------------
+#9. Implementing AdaBoost Regressor
+#------------------------------------------------
+
+from sklearn.ensemble import AdaBoostRegressor
+model = AdaBoostRegressor()
+print(model)
+
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+
+print('-'*80)
+print("AdaBoostRegressor Performance:")
+print("MAE:", mean_absolute_error(y_test, y_pred))
+
+
+#--------------------------------------------------
+#10. Implementing Extra Trees Regressor
+#--------------------------------------------------
+
+from sklearn.ensemble import ExtraTreesRegressor
+model = ExtraTreesRegressor()
+print(model)
+
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+
+print('-'*80)
+print("ExtraTreeRegressor Performance:")
+print("MAE:",mean_absolute_error(y_test, y_pred))
