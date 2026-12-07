@@ -1,16 +1,22 @@
 # Employee Salary Management System
+import os
 
 employees = []
 
 # read employee records
-file = open("employees.txt", "r")
+folder = os.path.dirname(os.path.abspath(__file__))
+
+file_path = os.path.join(folder, "employees.txt")
+
+file = open(file_path, "r")
 
 for line in file:
-    name, salary = line.split()
-
-    salary = int(salary)
-
-    employees.append((name, salary))
+    if line.strip():
+        name, salary = line.split()
+        
+        salary = int(salary)
+        
+        employees.append((name, salary))
 
 file.close()
 
