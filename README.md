@@ -113,6 +113,15 @@ Day 20: Algorithms using in project
 House Price Prediction 
 Car Price Prediction
 
+Learn Kaggle
+- Brain Tumor Detection – Developed an image recognition model using image and numerical data with 96.11% accuracy.
+- Plant Disease Detection – Built a machine learning model to detect plant diseases with 100% accuracy.
+- Heart Disease Prediction – Developed a machine learning model to predict heart disease with 99% accuracy.
+- Credit Card Fraud Detection – Built a classification model to detect fraudulent transactions with 99.9% accuracy.
+  
+Learn FastAPI
+- Todo: Created CRUD APIs using FastAPI and tested using Postman.
+- Student Management System: Created student management APIs using FastAPI and tested using Postman.
 🚀 Getting Started
 
 Follow these steps to clone the repository to your local machine.
