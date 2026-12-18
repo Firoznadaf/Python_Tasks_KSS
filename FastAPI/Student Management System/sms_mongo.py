@@ -30,7 +30,7 @@ MONGO_URL = "mongodb+srv://firoznadaf184_db_user:ZatcNQjvIVWPoHLb@cluster0.9lr0p
 connect(host=MONGO_URL, tlsCAFile=certifi.where())
 
 # ------------------------------------------------------------
-# 🧱 MongoDB Model (Like SQLAlchemy Model)
+# MongoDB Model (Like SQLAlchemy Model)
 # ------------------------------------------------------------
 class StudentDB(Document):
     id = IntField(primary_key=True)
