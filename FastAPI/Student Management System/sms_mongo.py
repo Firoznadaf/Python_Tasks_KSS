@@ -1,5 +1,5 @@
 # ============================================================
-# 🎓 FastAPI Student Management System - MongoDB Atlas + MongoEngine
+# FastAPI Student Management System - MongoDB Atlas + MongoEngine
 # pip install fastapi uvicorn mongoengine pymongo certifi
 # Run: uvicorn main:app --reload
 # ============================================================
@@ -17,22 +17,14 @@ from pydantic import BaseModel
 from mongoengine import connect, Document, IntField, StringField, FloatField
 
 # ------------------------------------------------------------
-# 🚀 FastAPI App
+# FastAPI App
 # ------------------------------------------------------------
 app = FastAPI()
 
 # ------------------------------------------------------------
-# 🌐 MongoDB Atlas Connection
+# MongoDB Atlas Connection
 # ------------------------------------------------------------
-# Read the connection string from an environment variable so the
-# password is never written inside the code.
-#
-# Format:
-# mongodb+srv://username:password@clustername.xxxxx.mongodb.net/student_db?retryWrites=true&w=majority
-#
-# Set it before running, e.g.
-#   Windows : set MONGO_URL=mongodb+srv://...
-#   Mac/Linux: export MONGO_URL="mongodb+srv://..."
+
 MONGO_URL = "mongodb+srv://firoznadaf184_db_user:ZatcNQjvIVWPoHLb@cluster0.9lr0pdu.mongodb.net/"
 
 connect(host=MONGO_URL, tlsCAFile=certifi.where())
@@ -52,7 +44,7 @@ class StudentDB(Document):
     }
 
 # ------------------------------------------------------------
-# 🧾 Pydantic Schemas
+# Pydantic Schemas
 # ------------------------------------------------------------
 
 # Schema used to add a new student (ID is generated automatically)
@@ -71,7 +63,7 @@ class StudentUpdate(BaseModel):
 
 
 # ------------------------------------------------------------
-# 🔧 Helper Functions
+# Helper Functions
 # ------------------------------------------------------------
 
 # Convert a MongoDB document into a normal dictionary
@@ -96,7 +88,7 @@ def get_next_id():
 
 
 # ------------------------------------------------------------
-# 🏠 Home Route
+# Home Route
 # ------------------------------------------------------------
 @app.get("/")
 def home():
@@ -104,7 +96,7 @@ def home():
 
 
 # ------------------------------------------------------------
-# ✅ Q2. CREATE STUDENT
+# Q2. CREATE STUDENT
 # HTTP METHOD: POST
 # ENDPOINT: /students
 # ------------------------------------------------------------
@@ -132,7 +124,7 @@ def add_student(student: Student):
 
 
 # ------------------------------------------------------------
-# ✅ Q3. READ ALL STUDENTS
+# Q3. READ ALL STUDENTS
 # HTTP METHOD: GET
 # ENDPOINT: /students
 # ------------------------------------------------------------
@@ -153,7 +145,7 @@ def get_all_students():
 
 
 # ------------------------------------------------------------
-# ✅ Q4. READ SINGLE STUDENT
+# Q4. READ SINGLE STUDENT
 # HTTP METHOD: GET
 # ENDPOINT: /students/{id}
 # ------------------------------------------------------------
@@ -172,7 +164,7 @@ def get_student(id: int):
 
 
 # ------------------------------------------------------------
-# ✅ Q5. UPDATE STUDENT
+# Q5. UPDATE STUDENT
 # HTTP METHOD: PUT
 # ENDPOINT: /students/{id}
 # ------------------------------------------------------------
@@ -200,7 +192,7 @@ def update_student(id: int, updated: StudentUpdate):
 
 
 # ------------------------------------------------------------
-# ✅ Q6. DELETE STUDENT
+# Q6. DELETE STUDENT
 # HTTP METHOD: DELETE
 # ENDPOINT: /students/{id}
 # ------------------------------------------------------------
