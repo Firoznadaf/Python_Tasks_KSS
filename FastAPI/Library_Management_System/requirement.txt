@@ -1,0 +1,10 @@
+# ---------------- WEB FRAMEWORK & SERVER ----------------
+fastapi
+uvicorn
+
+# ---------------- DATA VALIDATION ----------------
+pydantic
+
+# ---------------- DATABASE (MONGODB ATLAS) ----------------
+pymongo
+certifi
