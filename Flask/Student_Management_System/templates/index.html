@@ -1,470 +1,286 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Management System</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/style.css">
 </head>
-
 <body>
-    <main class="page-wrapper">
-        <header class="page-header">
-            <h1>Student Management System</h1>
-        </header>
+<div class="bg-mesh" aria-hidden="true"></div>
 
-        <!-- Section 1: Add Student Data -->
-        <section class="panel-card">
-            <h2 class="card-heading">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-                    <circle cx="9" cy="7" r="4"></circle>
-                    <line x1="19" y1="8" x2="19" y2="14"></line>
-                    <line x1="22" y1="11" x2="16" y2="11"></line>
-                </svg>
-                <span>Add Student Data</span>
-            </h2>
+<header class="site-nav">
+  <div class="nav-inner">
+    <a href="#home" class="brand-link">
+      <span class="brand-logo"><img src="public/icons/logo.svg" alt=""></span>
+      <span class="brand-title">Student Management System</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#home" class="nav-link active">Home</a>
+      <a href="#add-student" class="nav-link">Add Student</a>
+      <a href="#get-students" class="nav-cta" onclick="fetchStudents()">Get Students</a>
+    </nav>
+  </div>
+</header>
 
-            <form id="addStudentForm" class="profile-form" onsubmit="addStudent(event)">
-                <div class="form-row two-col">
-                    <div class="form-group">
-                        <label for="addFirstName">First Name</label>
-                        <input type="text" id="addFirstName" class="form-input" placeholder="First Name" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="addLastName">Last Name</label>
-                        <input type="text" id="addLastName" class="form-input" placeholder="Last Name" required>
-                    </div>
-                </div>
-
-                <div class="form-row two-col">
-                    <div class="form-group">
-                        <label for="addId">Student ID</label>
-                        <input type="number" id="addId" class="form-input" placeholder="Student ID" min="1" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="addCourse">Course</label>
-                        <input type="text" id="addCourse" class="form-input" placeholder="Course" required>
-                    </div>
-                </div>
-
-                <div class="form-row two-col">
-                    <div class="form-group">
-                        <label for="addAge">Age</label>
-                        <input type="number" id="addAge" class="form-input" placeholder="Age" min="1" max="120" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="addMarks">Marks</label>
-                        <input type="number" id="addMarks" class="form-input" placeholder="Marks" min="0" max="100" required>
-                    </div>
-                </div>
-
-                <div class="form-actions">
-                    <button type="submit" class="btn btn-dark">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="9" cy="7" r="4"></circle>
-                            <line x1="19" y1="8" x2="19" y2="14"></line>
-                            <line x1="22" y1="11" x2="16" y2="11"></line>
-                        </svg>
-                        <span>Add Student</span>
-                    </button>
-                </div>
-            </form>
-        </section>
-
-        <!-- Section 2: List of Students -->
-        <section class="panel-card">
-            <h2 class="card-heading">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                    <circle cx="9" cy="7" r="4"></circle>
-                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                </svg>
-                <span>List of Students</span>
-            </h2>
-
-            <!-- Search Bar & Get Student Data -->
-            <div class="search-bar-row">
-                <div class="search-input-wrap">
-                    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
-                    <input
-                        type="text"
-                        id="searchInput"
-                        class="form-input search-input"
-                        placeholder="Search by ID, first name, last name, or course"
-                        oninput="renderStudents()"
-                    >
-                </div>
-
-                <div class="lookup-group">
-                    <input
-                        type="number"
-                        id="lookupIdInput"
-                        class="form-input id-lookup-input"
-                        placeholder="Student ID"
-                        min="1"
-                    >
-                    <button type="button" class="btn btn-dark" onclick="getStudentById()">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="11" cy="11" r="8"></circle>
-                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                        </svg>
-                        <span>Get Student Data</span>
-                    </button>
-                    <button type="button" class="btn btn-light" onclick="resetSearch()">Reset</button>
-                </div>
-            </div>
-
-            <!-- Table -->
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>First Name</th>
-                            <th>Last Name</th>
-                            <th>Age</th>
-                            <th>Marks</th>
-                            <th>Course</th>
-                            <th class="text-right">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="studentTableBody"></tbody>
-                </table>
-                <div id="emptyState" class="empty-box" style="display: none;">
-                    No student records found.
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- Student Details Modal (Triggered by Get Student Data) -->
-    <div id="viewModal" class="modal-backdrop">
-        <div class="modal-card">
-            <div class="modal-head">
-                <h2>Student Data</h2>
-                <button type="button" class="close-btn" onclick="closeViewModal()" aria-label="Close">×</button>
-            </div>
-            <div id="viewDetailsBody" class="details-grid"></div>
-            <div class="modal-actions">
-                <button type="button" class="btn btn-dark" onclick="closeViewModal()">Close</button>
-            </div>
-        </div>
+<section id="home" class="hero-section">
+  <div class="hero-inner">
+    <div class="hero-left">
+      <h1>Student Management System</h1>
+      <p class="hero-subtitle">Add student records, search by ID or name, update student details, and organize your academic database effortlessly.</p>
+      <div class="hero-buttons">
+        <a href="#add-student" class="action-btn btn-dark-pill">
+          <span class="action-icon"><img src="public/icons/add-student.svg" alt=""></span>
+          <span class="action-text"><small>NEW RECORD</small><strong>Add Student</strong></span>
+        </a>
+        <a href="#get-students" class="action-btn btn-accent-pill" onclick="fetchStudents()">
+          <span class="action-icon"><img src="public/icons/students.svg" alt=""></span>
+          <span class="action-text"><small>DIRECTORY</small><strong>Get Students</strong></span>
+        </a>
+      </div>
     </div>
-
-    <!-- Edit Student Modal -->
-    <div id="editModal" class="modal-backdrop">
-        <div class="modal-card">
-            <div class="modal-head">
-                <h2>Edit Student</h2>
-                <button type="button" class="close-btn" onclick="closeEditModal()" aria-label="Close">×</button>
-            </div>
-            <form id="editStudentForm" class="profile-form" onsubmit="saveEdit(event)">
-                <div class="form-row two-col">
-                    <div class="form-group">
-                        <label for="editFirstName">First Name</label>
-                        <input type="text" id="editFirstName" class="form-input" placeholder="First Name" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="editLastName">Last Name</label>
-                        <input type="text" id="editLastName" class="form-input" placeholder="Last Name" required>
-                    </div>
-                </div>
-                <div class="form-row two-col">
-                    <div class="form-group">
-                        <label for="editId">Student ID</label>
-                        <input type="number" id="editId" class="form-input" disabled>
-                    </div>
-                    <div class="form-group">
-                        <label for="editCourse">Course</label>
-                        <input type="text" id="editCourse" class="form-input" placeholder="Course" required>
-                    </div>
-                </div>
-                <div class="form-row two-col">
-                    <div class="form-group">
-                        <label for="editAge">Age</label>
-                        <input type="number" id="editAge" class="form-input" placeholder="Age" min="1" max="120" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="editMarks">Marks</label>
-                        <input type="number" id="editMarks" class="form-input" placeholder="Marks" min="0" max="100" required>
-                    </div>
-                </div>
-                <div class="modal-actions">
-                    <button type="button" class="btn btn-light" onclick="closeEditModal()">Cancel</button>
-                    <button type="submit" class="btn btn-dark">Save Changes</button>
-                </div>
-            </form>
-        </div>
+    <div class="hero-right">
+      <div class="showcase-orbit">
+        <img class="hero-illustration" src="public/hero-illustration.svg" alt="Graduation cap illustration">
+        <div class="orbit-caption"><span class="live-pulse"></span><span><strong id="heroStudentCount">0</strong> Enrolled Students</span></div>
+      </div>
     </div>
+  </div>
+</section>
 
-    <div id="toast" class="toast" role="status"></div>
+<main class="workspace-container">
+  <section id="add-student" class="panel-card">
+    <h2 class="card-heading"><img src="public/icons/add-student.svg" alt=""><span>Add Student Data</span></h2>
+    <form id="addStudentForm" class="profile-form" onsubmit="addStudent(event)">
+      <div class="form-row two-col">
+        <div class="form-group"><label for="addFirstName">First Name</label><input type="text" id="addFirstName" class="form-input" placeholder="First Name" required></div>
+        <div class="form-group"><label for="addLastName">Last Name</label><input type="text" id="addLastName" class="form-input" placeholder="Last Name" required></div>
+      </div>
+      <div class="form-row two-col">
+        <div class="form-group"><label for="addId">Student ID</label><input type="number" id="addId" class="form-input" placeholder="Student ID" min="1" required></div>
+        <div class="form-group"><label for="addCourse">Course</label><input type="text" id="addCourse" class="form-input" placeholder="Course" required></div>
+      </div>
+      <div class="form-row two-col">
+        <div class="form-group"><label for="addAge">Age</label><input type="number" id="addAge" class="form-input" placeholder="Age" min="1" max="120" required></div>
+        <div class="form-group"><label for="addMarks">Marks</label><input type="number" id="addMarks" class="form-input" placeholder="Marks" min="0" max="100" required></div>
+      </div>
+      <div class="form-actions"><button type="submit" class="btn btn-primary"><img src="public/icons/add-student.svg" alt=""><span>Add Student</span></button></div>
+    </form>
+  </section>
 
-    <script>
-        const API_BASE = "http://127.0.0.1:8000/students";
-        let students = [];
-        let editingStudentId = null;
+  <section id="get-students" class="panel-card">
+    <h2 class="card-heading"><img src="public/icons/students.svg" alt=""><span>List of Students</span></h2>
+    <div class="search-bar-row">
+      <div class="search-input-wrap">
+        <img class="search-icon" src="public/icons/search.svg" alt="">
+        <input type="text" id="searchInput" class="form-input search-input" placeholder="Search by ID, first name, last name, or course" oninput="renderStudents()">
+      </div>
+      <div class="lookup-group">
+        <input type="number" id="lookupIdInput" class="form-input id-lookup-input" placeholder="Student ID" min="1">
+        <button type="button" class="btn btn-primary" onclick="getStudentById()"><img src="public/icons/search.svg" alt=""><span>Get Student Data</span></button>
+        <button type="button" class="btn btn-light" onclick="resetSearch()">Reset</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>First Name</th><th>Last Name</th><th>Age</th><th>Marks</th><th>Course</th><th class="text-right">Actions</th></tr></thead>
+        <tbody id="studentTableBody"></tbody>
+      </table>
+      <div id="emptyState" class="empty-box" style="display:none">No student records found.</div>
+    </div>
+  </section>
+</main>
 
-        function showToast(message, type = "success") {
-            const toast = document.getElementById("toast");
-            toast.textContent = message;
-            toast.className = `toast show ${type}`;
-            clearTimeout(toast._timer);
-            toast._timer = setTimeout(() => {
-                toast.className = "toast";
-            }, 3500);
-        }
+<div id="viewModal" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-head"><h2>Student Data</h2><button type="button" class="close-btn" onclick="closeViewModal()" aria-label="Close"><img src="public/icons/close.svg" alt=""></button></div>
+    <div id="viewDetailsBody" class="details-grid"></div>
+    <div class="modal-actions"><button type="button" class="btn btn-primary" onclick="closeViewModal()">Close</button></div>
+  </div>
+</div>
 
-        function escapeHtml(value) {
-            return String(value ?? "")
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#39;");
-        }
+<div id="editModal" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-head"><h2>Edit Student</h2><button type="button" class="close-btn" onclick="closeEditModal()" aria-label="Close"><img src="public/icons/close.svg" alt=""></button></div>
+    <form id="editStudentForm" class="profile-form" onsubmit="saveEdit(event)">
+      <div class="form-row two-col">
+        <div class="form-group"><label for="editFirstName">First Name</label><input type="text" id="editFirstName" class="form-input" required></div>
+        <div class="form-group"><label for="editLastName">Last Name</label><input type="text" id="editLastName" class="form-input" required></div>
+      </div>
+      <div class="form-row two-col">
+        <div class="form-group"><label for="editId">Student ID</label><input type="number" id="editId" class="form-input" disabled></div>
+        <div class="form-group"><label for="editCourse">Course</label><input type="text" id="editCourse" class="form-input" required></div>
+      </div>
+      <div class="form-row two-col">
+        <div class="form-group"><label for="editAge">Age</label><input type="number" id="editAge" class="form-input" min="1" max="120" required></div>
+        <div class="form-group"><label for="editMarks">Marks</label><input type="number" id="editMarks" class="form-input" min="0" max="100" required></div>
+      </div>
+      <div class="modal-actions"><button type="button" class="btn btn-light" onclick="closeEditModal()">Cancel</button><button type="submit" class="btn btn-primary">Save Changes</button></div>
+    </form>
+  </div>
+</div>
 
-        function splitName(fullName) {
-            const cleaned = String(fullName || "").trim();
-            if (!cleaned) return { firstName: "", lastName: "" };
-            const parts = cleaned.split(/\s+/);
-            return {
-                firstName: parts[0] || "",
-                lastName: parts.slice(1).join(" ") || "—",
-            };
-        }
+<div id="toast" class="toast" role="status"></div>
 
-        async function fetchStudents() {
-            try {
-                const res = await fetch(`${API_BASE}/`);
-                if (!res.ok) throw new Error("Failed to fetch students");
-                const data = await res.json();
-                students = data.students || [];
-                renderStudents();
-            } catch (err) {
-                console.error(err);
-                showToast("Cannot connect to FastAPI server on http://127.0.0.1:8000", "error");
-            }
-        }
+<script>
+const API_BASE = "http://127.0.0.1:8000/students";
+let students = [];
+let editingStudentId = null;
 
-        function renderStudents() {
-            const query = document.getElementById("searchInput").value.trim().toLowerCase();
-            const tbody = document.getElementById("studentTableBody");
-            const emptyState = document.getElementById("emptyState");
-
-            const filtered = students.filter(s => {
-                if (!query) return true;
-                return (
-                    String(s.id).includes(query) ||
-                    s.name.toLowerCase().includes(query) ||
-                    s.course.toLowerCase().includes(query)
-                );
-            });
-
-            if (filtered.length === 0) {
-                tbody.innerHTML = "";
-                emptyState.style.display = "block";
-                return;
-            }
-
-            emptyState.style.display = "none";
-            tbody.innerHTML = filtered.map(s => {
-                const { firstName, lastName } = splitName(s.name);
-                return `
-                    <tr>
-                        <td>${s.id}</td>
-                        <td class="fw-600">${escapeHtml(firstName)}</td>
-                        <td>${escapeHtml(lastName)}</td>
-                        <td>${s.age}</td>
-                        <td>${s.marks}</td>
-                        <td>${escapeHtml(s.course)}</td>
-                        <td class="text-right">
-                            <div class="action-icons">
-                                <button
-                                    type="button"
-                                    class="icon-btn edit"
-                                    onclick="openEditModal(${s.id})"
-                                    title="Edit student"
-                                    aria-label="Edit student"
-                                >
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M12 20h9"></path>
-                                        <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"></path>
-                                    </svg>
-                                </button>
-                                <button
-                                    type="button"
-                                    class="icon-btn delete"
-                                    onclick="deleteStudent(${s.id})"
-                                    title="Delete student"
-                                    aria-label="Delete student"
-                                >
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <polyline points="3 6 5 6 21 6"></polyline>
-                                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                                        <path d="M10 11v6"></path>
-                                        <path d="M14 11v6"></path>
-                                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
-                                    </svg>
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            }).join("");
-        }
-
-        async function addStudent(event) {
-            event.preventDefault();
-            const firstName = document.getElementById("addFirstName").value.trim();
-            const lastName = document.getElementById("addLastName").value.trim();
-            const payload = {
-                id: Number(document.getElementById("addId").value),
-                name: `${firstName} ${lastName}`.trim(),
-                age: Number(document.getElementById("addAge").value),
-                marks: Number(document.getElementById("addMarks").value),
-                course: document.getElementById("addCourse").value.trim(),
-            };
-
-            try {
-                const res = await fetch(`${API_BASE}/`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(payload),
-                });
-                const data = await res.json();
-                if (!res.ok) {
-                    showToast(data.detail || "Unable to add student", "error");
-                    return;
-                }
-                document.getElementById("addStudentForm").reset();
-                showToast(data.message || "Student created successfully", "success");
-                fetchStudents();
-            } catch (err) {
-                console.error(err);
-                showToast("Error connecting to API server", "error");
-            }
-        }
-
-        async function getStudentById() {
-            const idVal = document.getElementById("lookupIdInput").value.trim();
-            if (!idVal) {
-                showToast("Enter a Student ID", "error");
-                return;
-            }
-            try {
-                const res = await fetch(`${API_BASE}/${Number(idVal)}`);
-                const data = await res.json();
-                if (!res.ok) {
-                    showToast(data.detail || "Student not found", "error");
-                    return;
-                }
-                const s = data.student;
-                const { firstName, lastName } = splitName(s.name);
-                document.getElementById("viewDetailsBody").innerHTML = `
-                    <div class="detail-item"><span>First Name</span><strong>${escapeHtml(firstName)}</strong></div>
-                    <div class="detail-item"><span>Last Name</span><strong>${escapeHtml(lastName)}</strong></div>
-                    <div class="detail-item"><span>Student ID</span><strong>${s.id}</strong></div>
-                    <div class="detail-item"><span>Course</span><strong>${escapeHtml(s.course)}</strong></div>
-                    <div class="detail-item"><span>Age</span><strong>${s.age}</strong></div>
-                    <div class="detail-item"><span>Marks</span><strong>${s.marks}</strong></div>
-                `;
-                document.getElementById("viewModal").classList.add("open");
-            } catch (err) {
-                console.error(err);
-                showToast("Error fetching student data", "error");
-            }
-        }
-
-        function closeViewModal() {
-            document.getElementById("viewModal").classList.remove("open");
-        }
-
-        function resetSearch() {
-            document.getElementById("searchInput").value = "";
-            document.getElementById("lookupIdInput").value = "";
-            fetchStudents();
-        }
-
-        function openEditModal(id) {
-            const student = students.find(s => s.id === id);
-            if (!student) return;
-
-            const parts = String(student.name || "").trim().split(/\s+/);
-            editingStudentId = id;
-            document.getElementById("editId").value = student.id;
-            document.getElementById("editFirstName").value = parts[0] || "";
-            document.getElementById("editLastName").value = parts.slice(1).join(" ");
-            document.getElementById("editAge").value = student.age;
-            document.getElementById("editMarks").value = student.marks;
-            document.getElementById("editCourse").value = student.course;
-            document.getElementById("editModal").classList.add("open");
-        }
-
-        function closeEditModal() {
-            editingStudentId = null;
-            document.getElementById("editModal").classList.remove("open");
-        }
-
-        async function saveEdit(event) {
-            event.preventDefault();
-            if (editingStudentId === null) return;
-
-            const firstName = document.getElementById("editFirstName").value.trim();
-            const lastName = document.getElementById("editLastName").value.trim();
-            const payload = {
-                id: editingStudentId,
-                name: `${firstName} ${lastName}`.trim(),
-                age: Number(document.getElementById("editAge").value),
-                marks: Number(document.getElementById("editMarks").value),
-                course: document.getElementById("editCourse").value.trim(),
-            };
-
-            try {
-                const res = await fetch(`${API_BASE}/${editingStudentId}`, {
-                    method: "PUT",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(payload),
-                });
-                const data = await res.json();
-                if (!res.ok) {
-                    showToast(data.detail || "Unable to update student", "error");
-                    return;
-                }
-                closeEditModal();
-                showToast(data.message || "Student updated successfully", "success");
-                fetchStudents();
-            } catch (err) {
-                console.error(err);
-                showToast("Error updating student", "error");
-            }
-        }
-
-        async function deleteStudent(id) {
-            if (!confirm(`Delete student #${id}?`)) return;
-            try {
-                const res = await fetch(`${API_BASE}/${id}`, { method: "DELETE" });
-                const data = await res.json();
-                if (!res.ok) {
-                    showToast(data.detail || "Unable to delete student", "error");
-                    return;
-                }
-                showToast(data.message || "Student deleted successfully", "success");
-                fetchStudents();
-            } catch (err) {
-                console.error(err);
-                showToast("Error deleting student", "error");
-            }
-        }
-
-        fetchStudents();
-    </script>
+function showToast(message, type = "success") {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.className = `toast show ${type}`;
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => toast.className = "toast", 3500);
+}
+function escapeHtml(value) {
+  return String(value ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function splitName(fullName) {
+  const parts = String(fullName || "").trim().split(/\s+/);
+  return { firstName: parts[0] || "", lastName: parts.slice(1).join(" ") || "—" };
+}
+async function fetchStudents() {
+  try {
+    const res = await fetch(`${API_BASE}/`);
+    if (!res.ok) throw new Error("Failed to fetch students");
+    const data = await res.json();
+    students = data.students || [];
+    document.getElementById("heroStudentCount").textContent = students.length;
+    renderStudents();
+  } catch (err) {
+    console.error(err);
+    showToast("Cannot connect to FastAPI server on http://127.0.0.1:8000", "error");
+  }
+}
+function renderStudents() {
+  const query = document.getElementById("searchInput").value.trim().toLowerCase();
+  const tbody = document.getElementById("studentTableBody");
+  const filtered = students.filter(s => !query || String(s.id).includes(query) || String(s.name).toLowerCase().includes(query) || String(s.course).toLowerCase().includes(query));
+  document.getElementById("emptyState").style.display = filtered.length ? "none" : "block";
+  tbody.innerHTML = filtered.map(s => {
+    const n = splitName(s.name);
+    return `<tr>
+      <td class="id-cell">#${s.id}</td>
+      <td class="fw-600">${escapeHtml(n.firstName)}</td>
+      <td>${escapeHtml(n.lastName)}</td>
+      <td>${s.age}</td><td>${s.marks}</td>
+      <td>${escapeHtml(s.course)}</td>
+      <td class="text-right"><div class="action-icons">
+        <button type="button" class="icon-btn edit" onclick="openEditModal(${Number(s.id)})" title="Edit student" aria-label="Edit student"><img src="public/icons/edit.svg" alt=""></button>
+        <button type="button" class="icon-btn delete" onclick="deleteStudent(${Number(s.id)})" title="Delete student" aria-label="Delete student"><img src="public/icons/delete.svg" alt=""></button>
+      </div></td>
+    </tr>`;
+  }).join("");
+}
+async function addStudent(event) {
+  event.preventDefault();
+  const firstName = document.getElementById("addFirstName").value.trim();
+  const lastName = document.getElementById("addLastName").value.trim();
+  const payload = {
+    id: Number(document.getElementById("addId").value),
+    name: `${firstName} ${lastName}`.trim(),
+    age: Number(document.getElementById("addAge").value),
+    marks: Number(document.getElementById("addMarks").value),
+    course: document.getElementById("addCourse").value.trim()
+  };
+  try {
+    const res = await fetch(`${API_BASE}/`, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)});
+    const data = await res.json();
+    if (!res.ok) return showToast(data.detail || "Unable to add student", "error");
+    document.getElementById("addStudentForm").reset();
+    showToast(data.message || "Student created successfully");
+    fetchStudents();
+  } catch (err) {
+    console.error(err);
+    showToast("Error connecting to API server", "error");
+  }
+}
+async function getStudentById() {
+  const id = document.getElementById("lookupIdInput").value.trim();
+  if (!id) return showToast("Enter a Student ID", "error");
+  try {
+    const res = await fetch(`${API_BASE}/${Number(id)}`);
+    const data = await res.json();
+    if (!res.ok) return showToast(data.detail || "Student not found", "error");
+    const s = data.student, n = splitName(s.name);
+    document.getElementById("viewDetailsBody").innerHTML = `
+      <div class="detail-item"><span>First Name</span><strong>${escapeHtml(n.firstName)}</strong></div>
+      <div class="detail-item"><span>Last Name</span><strong>${escapeHtml(n.lastName)}</strong></div>
+      <div class="detail-item"><span>Student ID</span><strong>${s.id}</strong></div>
+      <div class="detail-item"><span>Course</span><strong>${escapeHtml(s.course)}</strong></div>
+      <div class="detail-item"><span>Age</span><strong>${s.age}</strong></div>
+      <div class="detail-item"><span>Marks</span><strong>${s.marks}</strong></div>`;
+    document.getElementById("viewModal").classList.add("open");
+  } catch (err) {
+    console.error(err);
+    showToast("Error fetching student data", "error");
+  }
+}
+function closeViewModal() { document.getElementById("viewModal").classList.remove("open"); }
+function resetSearch() {
+  document.getElementById("searchInput").value = "";
+  document.getElementById("lookupIdInput").value = "";
+  fetchStudents();
+}
+function openEditModal(id) {
+  const s = students.find(x => Number(x.id) === Number(id));
+  if (!s) return;
+  const n = splitName(s.name);
+  editingStudentId = Number(id);
+  document.getElementById("editId").value = s.id;
+  document.getElementById("editFirstName").value = n.firstName;
+  document.getElementById("editLastName").value = n.lastName === "—" ? "" : n.lastName;
+  document.getElementById("editAge").value = s.age;
+  document.getElementById("editMarks").value = s.marks;
+  document.getElementById("editCourse").value = s.course;
+  document.getElementById("editModal").classList.add("open");
+}
+function closeEditModal() {
+  editingStudentId = null;
+  document.getElementById("editModal").classList.remove("open");
+}
+async function saveEdit(event) {
+  event.preventDefault();
+  if (editingStudentId === null) return;
+  const firstName = document.getElementById("editFirstName").value.trim();
+  const lastName = document.getElementById("editLastName").value.trim();
+  const payload = {
+    id: editingStudentId, name: `${firstName} ${lastName}`.trim(),
+    age: Number(document.getElementById("editAge").value),
+    marks: Number(document.getElementById("editMarks").value),
+    course: document.getElementById("editCourse").value.trim()
+  };
+  try {
+    const res = await fetch(`${API_BASE}/${editingStudentId}`, {method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)});
+    const data = await res.json();
+    if (!res.ok) return showToast(data.detail || "Unable to update student", "error");
+    closeEditModal();
+    showToast(data.message || "Student updated successfully");
+    fetchStudents();
+  } catch (err) {
+    console.error(err);
+    showToast("Error updating student", "error");
+  }
+}
+async function deleteStudent(id) {
+  if (!confirm(`Delete student #${id}?`)) return;
+  try {
+    const res = await fetch(`${API_BASE}/${id}`, {method:"DELETE"});
+    const data = await res.json();
+    if (!res.ok) return showToast(data.detail || "Unable to delete student", "error");
+    showToast(data.message || "Student deleted successfully");
+    fetchStudents();
+  } catch (err) {
+    console.error(err);
+    showToast("Error deleting student", "error");
+  }
+}
+fetchStudents();
+</script>
 </body>
-
 </html>
