@@ -18,10 +18,28 @@ function login(event) {
   }
 }
 
+function showRegisterPage() {
+  document.getElementById("loginPage").hidden = true;
+  document.getElementById("registerPage").hidden = false;
+  document.getElementById("registerMessage").textContent = "";
+}
+
+function showLoginPage() {
+  document.getElementById("registerPage").hidden = true;
+  document.getElementById("loginPage").hidden = false;
+}
+
+function register(event) {
+  event.preventDefault();
+  document.getElementById("registerMessage").textContent =
+    "Registration is not connected yet.";
+}
+
 function logout() {
   sessionStorage.removeItem("smsLoggedIn");
 
   document.getElementById("appPage").hidden = true;
+  document.getElementById("registerPage").hidden = true;
   document.getElementById("loginPage").hidden = false;
 
   document.getElementById("username").value = "";

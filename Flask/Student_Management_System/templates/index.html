@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="../static/style.css">
 </head>
 
 <body>
@@ -31,6 +31,30 @@
       <button class="btn btn-primary" type="submit">Login</button>
       <p id="loginError" style="color:red;"></p>
     </form>
+    <p>Don't have an account? <button class="btn btn-light" type="button" onclick="showRegisterPage()">Register</button></p>
+  </section>
+
+  <!-- REGISTER -->
+  <section id="registerPage" class="panel-card" style="max-width:450px;margin:100px auto;padding:35px;" hidden>
+    <h1 class="card-heading">Student Management System</h1>
+    <h2>Create Account</h2>
+    <form onsubmit="register(event)" class="profile-form">
+      <div class="form-group">
+        <label for="registerUsername">Username</label>
+        <input id="registerUsername" class="form-input" type="text" placeholder="Choose a username" required>
+      </div>
+      <div class="form-group">
+        <label for="registerPassword">Password</label>
+        <input id="registerPassword" class="form-input" type="password" placeholder="Choose a password" required>
+      </div>
+      <div class="form-group">
+        <label for="confirmPassword">Confirm Password</label>
+        <input id="confirmPassword" class="form-input" type="password" placeholder="Confirm your password" required>
+      </div>
+      <button class="btn btn-primary" type="submit">Create Account</button>
+      <p id="registerMessage" role="status"></p>
+    </form>
+    <p>Already have an account? <button class="btn btn-light" type="button" onclick="showLoginPage()">Login</button></p>
   </section>
 
   <!-- APPLICATION -->
@@ -265,10 +289,10 @@
 
   <div id="toast" class="toast" role="status"></div>
 
-  <script src="/static/login.js"></script>
-  <script src="/static/home.js"></script>
-  <script src="/static/add-students.js"></script>
-  <script src="/static/get-students.js"></script>
+  <script src="../static/login.js"></script>
+  <script src="../static/home.js"></script>
+  <script src="../static/add-students.js"></script>
+  <script src="../static/get-students.js"></script>
 </body>
 
 </html>
